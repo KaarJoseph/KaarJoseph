@@ -1,9 +1,7 @@
 <div align="center">
 
 <img src="./assets/header.svg" width="100%" alt="Kaar Joseph — Ingeniero en Ciencias Computacionales"/>
-
-<br/><br/>
-
+<br/>
 <a href="https://kaarjoseph.netlify.app/"><img src="./assets/badges/web-for-the-badge.svg" alt="Portafolio"/></a> <a href="https://www.linkedin.com/in/kaar-joseph-5612481a2/"><img src="./assets/badges/linkedin-for-the-badge.svg" alt="LinkedIn"/></a> <a href="https://github.com/KaarJoseph"><img src="https://img.shields.io/badge/GitHub-112240?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"/></a> <a href="https://www.instagram.com/KaarJoseph/"><img src="https://img.shields.io/badge/Instagram-112240?style=for-the-badge&logo=instagram&logoColor=white" alt="Instagram"/></a> <a href="https://www.facebook.com/KaarJoseph"><img src="https://img.shields.io/badge/Facebook-112240?style=for-the-badge&logo=facebook&logoColor=white" alt="Facebook"/></a>
 
 </div>
@@ -12,7 +10,7 @@
 
 <img src="./assets/title-about.svg" width="100%" alt="Sobre mí"/>
 
-<img src="./assets/about.svg" width="100%" alt="Ingeniero en Ciencias Computacionales y profesional Shuar. Actualmente Desarrollador de Software en FSO Group; antes en Corporación UNSA y ETIKOS. Áreas: plataformas empresariales, sector financiero, inteligencia artificial y automatización."/>
+<img src="./assets/about.svg" width="100%" alt="Ingeniero en Ciencias Computacionales, shuar. Actualmente Desarrollador de Software en FSO Group; antes en Corporación UNSA y ETIKOS. Áreas: plataformas empresariales, sector financiero, inteligencia artificial y automatización."/>
 
 <br/>
 

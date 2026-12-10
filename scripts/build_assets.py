@@ -124,49 +124,65 @@ def _glyph_mask(text: str, box_w: int, box_h: int):
     return lambda x, y: 0 <= x < box_w and 0 <= y < box_h and px[int(x), int(y)] > 140
 
 
-def monogram(ox, oy, box_w=430, box_h=250, step=8.5, frames=18, dur=12) -> tuple[str, str]:
-    """Monograma «KJ» en matriz de puntos, con un vacío que recorre las letras y
-    empuja los puntos hacia afuera (efecto dot-matrix de Framer)."""
+EASE = 'calcMode="spline" keyTimes="0;1" keySplines=".16 1 .3 1"'
+
+
+def reveal(content: str, delay: float, dy: float = 14, dur: float = .9, dx: float = 0) -> str:
+    """Entrada suave: aparece y se desliza a su sitio una sola vez al cargar."""
+    return (f'<g opacity="0" transform="translate({dx} {dy})">{content}'
+            f'<animate attributeName="opacity" from="0" to="1" dur="{dur}s" begin="{delay:.2f}s" fill="freeze" {EASE}/>'
+            f'<animateTransform attributeName="transform" type="translate" from="{dx} {dy}" to="0 0" dur="{dur}s" '
+            f'begin="{delay:.2f}s" fill="freeze" {EASE}/></g>')
+
+
+def monogram(ox, oy, box_w=430, box_h=250, step=8.5, frames=18, dur=12, start=.3) -> tuple[str, str]:
+    """Monograma «KJ» en matriz de puntos. Al cargar, las columnas de puntos se
+    ensamblan de izquierda a derecha; luego un vacío recorre las letras y empuja
+    los puntos hacia afuera (efecto dot-matrix de Framer)."""
     inside = _glyph_mask("KJ", box_w, box_h)
-    pts = []
+    cols: dict[int, list[tuple[float, float]]] = {}
     y = 0.0
     while y <= box_h:
-        x = 0.0
+        x, ci = 0.0, 0
         while x <= box_w:
             if inside(x, y):
-                pts.append((ox + x, oy + y))
+                cols.setdefault(ci, []).append((ox + x, oy + y))
             x += step
+            ci += 1
         y += step
     cxm, cym = ox + box_w / 2, oy + box_h / 2
     ax, ay = box_w * .40, box_h * .30
     centers = [(cxm + ax * math.sin(2 * math.pi * f / frames), cym + ay * math.sin(4 * math.pi * f / frames))
                for f in range(frames + 1)]
     R = 58
-    out = []
-    for px, py in pts:
-        xs, ys, moved = [], [], False
-        for cx, cy in centers:
-            dx, dy = px - cx, py - cy
-            d = math.hypot(dx, dy) or .01
-            if d < R:
-                k = (R - d) / R
-                push = R * .6 * k * k * (3 - 2 * k)
-                xs.append(px + dx / d * push)
-                ys.append(py + dy / d * push)
-                moved = True
+    v = lambda a: ";".join(f"{q:.1f}" for q in a)
+    ncols = max(cols) + 1 if cols else 1
+    groups = []
+    for ci in sorted(cols):
+        out = []
+        for px, py in cols[ci]:
+            xs, ys, moved = [], [], False
+            for cx, cy in centers:
+                dx, dy = px - cx, py - cy
+                d = math.hypot(dx, dy) or .01
+                if d < R:
+                    k = (R - d) / R
+                    push = R * .6 * k * k * (3 - 2 * k)
+                    xs.append(px + dx / d * push)
+                    ys.append(py + dy / d * push)
+                    moved = True
+                else:
+                    xs.append(px)
+                    ys.append(py)
+            if moved:
+                out.append(f'<circle r="1.5"><animate attributeName="cx" values="{v(xs)}" dur="{dur}s" repeatCount="indefinite"/>'
+                           f'<animate attributeName="cy" values="{v(ys)}" dur="{dur}s" repeatCount="indefinite"/></circle>')
             else:
-                xs.append(px)
-                ys.append(py)
-        r = 1.5
-        if moved:
-            v = lambda a: ";".join(f"{q:.1f}" for q in a)
-            out.append(f'<circle r="{r}"><animate attributeName="cx" values="{v(xs)}" dur="{dur}s" repeatCount="indefinite"/>'
-                       f'<animate attributeName="cy" values="{v(ys)}" dur="{dur}s" repeatCount="indefinite"/></circle>')
-        else:
-            out.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="{r}"/>')
+                out.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="1.5"/>')
+        groups.append(reveal("".join(out), start + ci / ncols * 1.1, dy=(-22 if ci % 2 else 22), dur=1.1))
     grad = (f'<linearGradient id="dotg" gradientUnits="userSpaceOnUse" x1="{ox}" y1="{oy}" x2="{ox + box_w}" y2="{oy + box_h}">'
             f'<stop offset="0" stop-color="{TEAL}"/><stop offset=".5" stop-color="{SKY}"/><stop offset="1" stop-color="{VIOLET}"/></linearGradient>')
-    return f'<g fill="url(#dotg)">{"".join(out)}</g>', grad
+    return f'<g fill="url(#dotg)">{"".join(groups)}</g>', grad
 
 
 def dot_field(w, h, step=18, color=LINE, op=.55) -> str:
@@ -195,31 +211,33 @@ def halftone(x0, y0, cols, rows, color, step=11, corner="tr", dur=4.5) -> str:
 
 # ─── Cabecera ──────────────────────────────────────────────────────────────
 CHIPS = [("Full-Stack", SKY), ("Inteligencia artificial", VIOLET), ("Automatización", AMBER), ("Shuar · Ecuador", TEAL)]
+TAGLINE = "Desarrollo plataformas empresariales, sistemas financieros y soluciones tecnológicas a la medida."
 
 
-def chip_row(x, y, chips, size=13) -> str:
-    out = []
-    for label, c in chips:
-        w = len(label) * size * .56 + 34
-        out.append(f'<rect x="{x:.0f}" y="{y}" width="{w:.0f}" height="30" rx="15" fill="{c}" fill-opacity=".1" stroke="{c}" stroke-opacity=".45"/>'
-                   f'<circle cx="{x+15:.0f}" cy="{y+15}" r="3.5" fill="{c}"/>' + t(x + 25, y + 20, label, size, WHITE, 500))
-        x += w + 10
-    return "".join(out)
+def chip(x, y, label, c, size=13) -> tuple[str, float]:
+    w = len(label) * size * .56 + 34
+    return (f'<rect x="{x:.0f}" y="{y}" width="{w:.0f}" height="30" rx="15" fill="{c}" fill-opacity=".1" stroke="{c}" stroke-opacity=".45"/>'
+            f'<circle cx="{x+15:.0f}" cy="{y+15}" r="3.5" fill="{c}"/>' + t(x + 25, y + 20, label, size, WHITE, 500)), w
 
 
 def header() -> str:
     W, H = 1200, 330
     mono, grad = monogram(712, 42, 420, 246)
-    tagline = wrap("Construyo plataformas empresariales, sistemas financieros y soluciones con inteligencia artificial.", 17, 600)
+    tagline = wrap(TAGLINE, 17, 600)
+    chips, x = [], 64
+    for i, (label, c) in enumerate(CHIPS):
+        s, w = chip(x, 268, label, c)
+        chips.append(reveal(s, 1.0 + i * .1, dy=10))
+        x += w + 10
     body = f"""
   {base(W, H, 20, glow=[(160, 40, 320, TEAL, .10), (1000, 300, 340, VIOLET, .14), (620, 0, 260, SKY, .08)])}
   {dot_field(W, H)}
   {mono}
-  {t(64, 84, "Hola, soy", 18, TEAL, 600, extra='letter-spacing=".5"')}
-  {t(62, 142, "Kaar Joseph", 58, WHITE, 800, extra='letter-spacing="-1"')}
-  {t(64, 176, "Ingeniero en Ciencias Computacionales", 19, SKY, 600)}
-  {''.join(t(64, 212 + i*25, ln, 17, SLATE) for i, ln in enumerate(tagline))}
-  {chip_row(64, 268, CHIPS)}
+  {reveal(t(64, 84, "Hola, soy", 18, TEAL, 600, extra='letter-spacing=".5"'), .1)}
+  {reveal(t(62, 142, "Kaar Joseph", 58, WHITE, 800, extra='letter-spacing="-1"'), .25, dy=20)}
+  {reveal(t(64, 176, "Ingeniero en Ciencias Computacionales", 19, SKY, 600), .45)}
+  {reveal(''.join(t(64, 212 + i*25, ln, 17, SLATE) for i, ln in enumerate(tagline)), .65)}
+  {''.join(chips)}
   {frame(W, H, 20)}
 """
     return doc(W, H, body, "Kaar Joseph — Ingeniero en Ciencias Computacionales", grad)
@@ -237,30 +255,34 @@ FACTS = [
     ("Antes", "Corporación UNSA · ETIKOS S.A.", SKY),
     ("Idiomas", "Español · Shuar Chicham · Inglés", AMBER),
 ]
+INTRO = ("Soy Ingeniero en Ciencias Computacionales y soy shuar. Diseño, desarrollo y despliego software "
+         "de punta a punta: frontend, backend, bases de datos, nube y DevOps. También desarrollo modelos de "
+         "inteligencia artificial y los llevo a problemas reales de la empresa, las finanzas y el campo.")
 
 
 def about() -> str:
     W, H = 1200, 330
-    intro = wrap("Soy Ingeniero en Ciencias Computacionales por la Universidad Politécnica Salesiana y profesional "
-                 "del pueblo Shuar. Diseño y construyo plataformas completas —frontend, backend, datos y nube— y llevo "
-                 "la inteligencia artificial a problemas reales de la empresa, las finanzas y el campo.", 16, 520)
+    intro = wrap(INTRO, 16, 520)
     parts = [base(W, H, 16, glow=[(120, 330, 260, TEAL, .08), (1100, 0, 260, SKY, .08)]),
-             t(48, 66, "Tecnología con identidad propia.", 26, WHITE, 800)]
-    parts += [t(48, 104 + i * 25, ln, 16, SLATE) for i, ln in enumerate(intro)]
+             reveal(t(48, 66, "Tecnología con identidad propia.", 26, WHITE, 800), .1)]
+    parts += [reveal(t(48, 104 + i * 25, ln, 16, SLATE), .25 + i * .07, dy=8) for i, ln in enumerate(intro)]
     y0 = 104 + len(intro) * 25 + 22
     for i, (k, v, c) in enumerate(FACTS):
         y = y0 + i * 30
-        parts.append(f'<circle cx="54" cy="{y-5}" r="4.5" fill="{c}"/>' + t(70, y, k, 14, c, 700) + t(175, y, v, 15, TEXT, 500))
+        parts.append(reveal(f'<circle cx="54" cy="{y-5}" r="4.5" fill="{c}"/>' + t(70, y, k, 14, c, 700)
+                            + t(175, y, v, 15, TEXT, 500), .7 + i * .1, dy=0, dx=-14))
     tx, ty, tw, th = 626, 28, 266, 130
     for i, (ic, title, desc, c) in enumerate(AREAS):
         x = tx + (i % 2) * (tw + 16)
         y = ty + (i // 2) * (th + 16)
         lines = wrap(desc, 13.5, tw - 20)
-        parts.append(f'<rect x="{x}" y="{y}" width="{tw}" height="{th}" rx="14" fill="{NAVY2}" stroke="{LINE}"/>'
-                     f'<rect x="{x}" y="{y+18}" width="3" height="{th-36}" rx="1.5" fill="{c}"/>'
-                     + icon_tile(ic, x + 20, y + 18, c, 40)
-                     + t(x + 20, y + 84, title, 15.5, WHITE, 700)
-                     + "".join(t(x + 20, y + 105 + k * 18, ln, 13.5, SLATE) for k, ln in enumerate(lines[:2])))
+        parts.append(reveal(
+            f'<rect x="{x}" y="{y}" width="{tw}" height="{th}" rx="14" fill="{NAVY2}" stroke="{LINE}"/>'
+            f'<rect x="{x}" y="{y+18}" width="3" height="{th-36}" rx="1.5" fill="{c}"/>'
+            + icon_tile(ic, x + 20, y + 18, c, 40)
+            + t(x + 20, y + 84, title, 15.5, WHITE, 700)
+            + "".join(t(x + 20, y + 105 + k * 18, ln, 13.5, SLATE) for k, ln in enumerate(lines[:2])),
+            .35 + i * .12, dy=16))
     parts.append(frame(W, H))
     return doc(W, H, "".join(parts), "Sobre mí")
 
@@ -270,47 +292,63 @@ def section(title: str, color: str) -> str:
     W, H = 1200, 58
     tw = len(title) * 12.4
     x0 = 66 + tw + 22
+    lw = W - 40 - x0
     dots = "".join(f'<circle cx="{26 + i*7}" cy="{22 + j*7}" r="1.9" fill="{color}" opacity="{.35 + .65*((i+j)%3==0)}">'
                    f'<animate attributeName="opacity" values=".3;1;.3" dur="2.4s" begin="{-(i+j)*.3:.1f}s" repeatCount="indefinite"/></circle>'
                    for i in range(3) for j in range(3))
     body = f"""
   {base(W, H, 14)}
-  {dots}
-  {t(66, 37, title, 21, WHITE, 700)}
+  {reveal(dots, .05, dy=0)}
+  {reveal(t(66, 37, title, 21, WHITE, 700), .12, dy=0, dx=-12)}
   <linearGradient id="ln" x1="0" x2="1"><stop offset="0" stop-color="{color}" stop-opacity=".7"/><stop offset="1" stop-color="{color}" stop-opacity="0"/></linearGradient>
-  <rect x="{x0:.0f}" y="28.5" width="{W-40-x0:.0f}" height="1.2" fill="url(#ln)"/>
+  <rect x="{x0:.0f}" y="28.5" width="0" height="1.2" fill="url(#ln)">
+    <animate attributeName="width" from="0" to="{lw:.0f}" dur="1.4s" begin=".3s" fill="freeze" {EASE}/>
+  </rect>
   {frame(W, H, 14)}
 """
     return doc(W, H, body, title)
 
 
 # ─── Tarjetas de proyecto ──────────────────────────────────────────────────
-def card(name, kind, desc, tags, status, ic, c, w=590, h=232) -> str:
-    lines = wrap(desc, 14.5, w - 64)[:3]
-    chip = ""
+ORG = {"pandora": "FSO Group", "financiero": "ETIKOS S.A.", "yusa": "Corporación UNSA",
+       "ikiam": "Corporación UNSA", "volk": "Universidad Politécnica Salesiana"}
+
+
+def card(key, name, kind, desc, tags, status, ic, c, w=590, h=236) -> str:
+    lines = wrap(desc, 15, w - 70)[:3]
+    status_svg = ""
     if status:
         cw = len(status) * 7.2 + 30
-        chip = (f'<rect x="{w-28-cw:.0f}" y="28" width="{cw:.0f}" height="26" rx="13" fill="{c}" fill-opacity=".12" stroke="{c}" stroke-opacity=".5"/>'
-                f'<circle cx="{w-28-cw+14:.0f}" cy="41" r="3.2" fill="{c}"><animate attributeName="opacity" values="1;.3;1" dur="2s" repeatCount="indefinite"/></circle>'
-                + t(w - 28 - cw + 24, 45.5, status, 12, WHITE, 600))
+        status_svg = reveal(
+            f'<rect x="{w-28-cw:.0f}" y="30" width="{cw:.0f}" height="26" rx="13" fill="{c}" fill-opacity=".12" stroke="{c}" stroke-opacity=".5"/>'
+            f'<circle cx="{w-28-cw+14:.0f}" cy="43" r="3.2" fill="{c}"><animate attributeName="opacity" values="1;.3;1" dur="2s" repeatCount="indefinite"/></circle>'
+            + t(w - 28 - cw + 24, 47.5, status, 12, WHITE, 600), .4, dy=0, dx=10)
     pills, x = [], 32
-    for tag in tags:
+    for i, tag in enumerate(tags):
         pw = len(tag) * 7.1 + 22
-        pills.append(f'<rect x="{x:.0f}" y="{h-48}" width="{pw:.0f}" height="25" rx="7" fill="{NAVY2}" stroke="{LINE}"/>'
-                     + t(x + pw / 2, h - 31, tag, 12, TEXT, 600, "middle"))
+        pills.append(reveal(
+            f'<rect x="{x:.0f}" y="{h-50}" width="{pw:.0f}" height="26" rx="8" fill="{c}" fill-opacity=".06" stroke="{c}" stroke-opacity=".35"/>'
+            + t(x + pw / 2, h - 32.5, tag, 12, TEXT, 600, "middle"), .55 + i * .07, dy=8))
         x += pw + 8
+    org = reveal(t(w - 30, h - 32.5, ORG[key], 12.5, SLATE, 600, "end"), .8, dy=0) if key in ORG else ""
+    hl = (f'<linearGradient id="hl" x1="0" x2="1"><stop offset="0" stop-color="{c}" stop-opacity="0"/>'
+          f'<stop offset=".5" stop-color="{c}" stop-opacity=".9"/><stop offset="1" stop-color="{c}" stop-opacity="0"/></linearGradient>')
     body = f"""
   {base(w, h, 16, glow=[(w, 0, 170, c, .16)])}
   <g clip-path="url(#clip)">{halftone(w - 190, 14, 18, 9, c, corner="tr")}</g>
-  {icon_tile(ic, 32, 28, c)}
-  {t(92, 46, kind.upper(), 11.5, c, 700, extra='letter-spacing="1.6"')}
-  {t(92, 70, name, 21, WHITE, 800)}
-  {chip}
-  {''.join(t(32, 112 + i*21, ln, 14.5, SLATE) for i, ln in enumerate(lines))}
+  <rect x="40" y="0" width="{w-80}" height="1.5" fill="url(#hl)" opacity="0">
+    <animate attributeName="opacity" from="0" to="1" dur="1.2s" begin=".2s" fill="freeze"/>
+  </rect>
+  <rect x="0" y="30" width="3" height="{h-60}" rx="1.5" fill="{c}"/>
+  {reveal(icon_tile(ic, 30, 28, c, 48), .1, dy=0)}
+  {reveal(t(92, 47, kind.upper(), 11.5, c, 700, extra='letter-spacing="1.6"') + t(92, 73, name, 22, WHITE, 800), .18, dy=0, dx=-10)}
+  {status_svg}
+  {reveal(''.join(t(32, 118 + i*22, ln, 15, "#A8B2D1") for i, ln in enumerate(lines)), .32, dy=10)}
   {''.join(pills)}
+  {org}
   {frame(w, h, 16)}
 """
-    return doc(w, h, body, f"{name} — {kind}")
+    return doc(w, h, body, f"{name} — {kind}", hl)
 
 
 PROJECTS = [
@@ -405,11 +443,13 @@ def stack() -> str:
         y = 28 + r * row_h
         if r:
             parts.append(f'<line x1="32" y1="{y-12}" x2="{W-32}" y2="{y-12}" stroke="{LINE}" stroke-dasharray="2 6"/>')
-        parts.append(f'<circle cx="44" cy="{y+29}" r="5" fill="{c}"/>' + t(60, y + 34, cat, 15.5, WHITE, 700))
+        parts.append(reveal(f'<circle cx="44" cy="{y+29}" r="5" fill="{c}"/>' + t(60, y + 34, cat, 15.5, WHITE, 700),
+                            .1 + r * .08, dy=0, dx=-12))
         for i, (key, label) in enumerate(items):
             x = label_w + 20 + i * (size + gap + 22)
-            parts.append(f'<image x="{x}" y="{y+4}" width="{size}" height="{size}" href="{_skill_icon(key)}"/>'
-                         + t(x + size / 2, y + size + 22, label, 11.5, SLATE, 500, "middle"))
+            parts.append(reveal(f'<image x="{x}" y="{y+4}" width="{size}" height="{size}" href="{_skill_icon(key)}"/>'
+                                + t(x + size / 2, y + size + 22, label, 11.5, SLATE, 500, "middle"),
+                                .15 + r * .08 + i * .045, dy=12, dur=.7))
     parts.append(frame(W, H))
     return doc(W, H, "".join(parts), "Tecnologías")
 
@@ -427,8 +467,8 @@ def footer() -> str:
     body = f"""
   {base(W, H, 16, glow=[(600, 150, 360, SKY, .10)])}
   {''.join(dots)}
-  {t(600, 106, "Explora, aprende y mejora continuamente.", 21, WHITE, 700, "middle")}
-  {t(600, 132, "Gracias por visitar mi perfil", 14, SLATE, 400, "middle")}
+  {reveal(t(600, 106, "Explora, aprende y mejora continuamente.", 21, WHITE, 700, "middle"), .2)}
+  {reveal(t(600, 132, "Gracias por visitar mi perfil", 14, SLATE, 400, "middle"), .4)}
   {frame(W, H)}
 """
     return doc(W, H, body, "Gracias por visitar")
@@ -452,7 +492,7 @@ def main() -> None:
     for key, (title, color) in SECTIONS.items():
         files[f"title-{key}.svg"] = section(title, color)
     for key, name, kind, status, desc, tags, ic, c in PROJECTS + RESEARCH:
-        files[f"card-{key}.svg"] = card(name, kind, desc, tags, status, ic, c)
+        files[f"card-{key}.svg"] = card(key, name, kind, desc, tags, status, ic, c)
     for name, content in files.items():
         (OUT / name).write_text(content, encoding="utf-8", newline="\n")
         print(f"✓ assets/{name}  ({len(content)//1024} KB)")

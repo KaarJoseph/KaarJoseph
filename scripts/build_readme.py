@@ -80,9 +80,7 @@ def main() -> None:
     md = f"""<div align="center">
 
 <img src="./assets/header.svg" width="100%" alt="Kaar Joseph — Ingeniero en Ciencias Computacionales"/>
-
-<br/><br/>
-
+<br/>
 {social}
 
 </div>
@@ -91,7 +89,7 @@ def main() -> None:
 
 <img src="./assets/title-about.svg" width="100%" alt="Sobre mí"/>
 
-<img src="./assets/about.svg" width="100%" alt="Ingeniero en Ciencias Computacionales y profesional Shuar. Actualmente Desarrollador de Software en FSO Group; antes en Corporación UNSA y ETIKOS. Áreas: plataformas empresariales, sector financiero, inteligencia artificial y automatización."/>
+<img src="./assets/about.svg" width="100%" alt="Ingeniero en Ciencias Computacionales, shuar. Actualmente Desarrollador de Software en FSO Group; antes en Corporación UNSA y ETIKOS. Áreas: plataformas empresariales, sector financiero, inteligencia artificial y automatización."/>
 
 <br/>
 
