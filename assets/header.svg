@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-label="Kaar Joseph — Full-Stack · Cloud · AI Engineer"><title>Kaar Joseph — Full-Stack · Cloud · AI Engineer</title>
+  <defs>
+    <pattern id="gs" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="#1B2742" stroke-width=".6"/>
+    </pattern>
+    <pattern id="gl" width="120" height="120" patternUnits="userSpaceOnUse">
+      <rect width="120" height="120" fill="url(#gs)"/>
+      <path d="M120 0H0V120" fill="none" stroke="#24345A" stroke-width="1"/>
+      <circle cx="0" cy="0" r="1.6" fill="#22D3EE" opacity=".55"/>
+    </pattern>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r=".9" fill="#2A3A5E"/>
+    </pattern>
+    <radialGradient id="fade" cx="50%" cy="45%" r="70%">
+      <stop offset="0" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="fadeMask"><rect width="100%" height="100%" fill="url(#fade)"/></mask>
+    <radialGradient id="orbA"><stop offset="0" stop-color="#22D3EE" stop-opacity=".38"/><stop offset="1" stop-color="#22D3EE" stop-opacity="0"/></radialGradient>
+    <radialGradient id="orbB"><stop offset="0" stop-color="#8B5CF6" stop-opacity=".34"/><stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/></radialGradient>
+    <linearGradient id="brand" x1="0" x2="1" y1="0" y2="0" gradientUnits="objectBoundingBox" spreadMethod="reflect">
+      <stop offset="0" stop-color="#22D3EE"/>
+      <stop offset=".5" stop-color="#8B5CF6"/>
+      <stop offset="1" stop-color="#34D399"/>
+      <animateTransform attributeName="gradientTransform" type="translate" values="0 0;1 0;0 0" dur="8s" repeatCount="indefinite"/>
+    </linearGradient>
+    <linearGradient id="acc" x1="0" x2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>
+    <linearGradient id="rule" x1="0" x2="1"><stop offset="0" stop-color="#22D3EE" stop-opacity=".9"/><stop offset="1" stop-color="#22D3EE" stop-opacity="0"/></linearGradient>
+    <filter id="glow" x="-20%" y="-50%" width="140%" height="200%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+    <filter id="noise">
+      <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .055 0"/>
+    </filter>
+  </defs>
+  
+  <clipPath id="frame"><rect width="1200" height="440" rx="16"/></clipPath>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="440" fill="#060912"/>
+    <circle cx="144" cy="44" r="384" fill="url(#orbA)"/><circle cx="1080" cy="154" r="336" fill="url(#orbB)"/>
+    <rect width="1200" height="440" fill="url(#gl)" mask="url(#fadeMask)"/>
+    <rect width="1200" height="440" filter="url(#noise)"/>
+  </g>
+  <rect x=".5" y=".5" width="1199" height="439" rx="16" fill="none" stroke="#1B2742"/>
+  <g clip-path="url(#frame)">
+    <g stroke="#22D3EE" stroke-width=".8" opacity=".35"><line x1="236" y1="318" x2="-1500" y2="440" /><line x1="262" y1="318" x2="-1350" y2="440" /><line x1="288" y1="318" x2="-1200" y2="440" /><line x1="314" y1="318" x2="-1050" y2="440" /><line x1="340" y1="318" x2="-900" y2="440" /><line x1="366" y1="318" x2="-750" y2="440" /><line x1="392" y1="318" x2="-600" y2="440" /><line x1="418" y1="318" x2="-450" y2="440" /><line x1="444" y1="318" x2="-300" y2="440" /><line x1="470" y1="318" x2="-150" y2="440" /><line x1="496" y1="318" x2="0" y2="440" /><line x1="522" y1="318" x2="150" y2="440" /><line x1="548" y1="318" x2="300" y2="440" /><line x1="574" y1="318" x2="450" y2="440" /><line x1="600" y1="318" x2="600" y2="440" /><line x1="626" y1="318" x2="750" y2="440" /><line x1="652" y1="318" x2="900" y2="440" /><line x1="678" y1="318" x2="1050" y2="440" /><line x1="704" y1="318" x2="1200" y2="440" /><line x1="730" y1="318" x2="1350" y2="440" /><line x1="756" y1="318" x2="1500" y2="440" /><line x1="782" y1="318" x2="1650" y2="440" /><line x1="808" y1="318" x2="1800" y2="440" /><line x1="834" y1="318" x2="1950" y2="440" /><line x1="860" y1="318" x2="2100" y2="440" /><line x1="886" y1="318" x2="2250" y2="440" /><line x1="912" y1="318" x2="2400" y2="440" /><line x1="938" y1="318" x2="2550" y2="440" /><line x1="964" y1="318" x2="2700" y2="440" /><line x1="0" y1="322" x2="1200" y2="322" opacity="0.35"/><line x1="0" y1="328" x2="1200" y2="328" opacity="0.43"/><line x1="0" y1="337" x2="1200" y2="337" opacity="0.51"/><line x1="0" y1="349" x2="1200" y2="349" opacity="0.59"/><line x1="0" y1="365" x2="1200" y2="365" opacity="0.67"/><line x1="0" y1="386" x2="1200" y2="386" opacity="0.75"/><line x1="0" y1="412" x2="1200" y2="412" opacity="0.83"/><line x1="0" y1="440" x2="1200" y2="440" opacity="0.91"/></g>
+    <rect x="0" y="258" width="1200" height="60" fill="#060912" opacity=".0"/>
+    <rect x="0" y="317" width="1200" height="2" fill="url(#brand)" filter="url(#glow)"/>
+    <rect width="1200" height="2" fill="#22D3EE" opacity=".10">
+      <animate attributeName="y" values="-2;440;-2" dur="9s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+  <path d="M14 32V14H32 M1168 14H1186V32 M1186 408V426H1168 M32 426H14V408" fill="none" stroke="#22D3EE" stroke-width="2" opacity=".85"/>
+  <g>
+    <circle cx="44" cy="50" r="5" fill="#34D399"><animate attributeName="opacity" values="1;.2;1" dur="1.6s" repeatCount="indefinite"/></circle>
+    <circle cx="44" cy="50" r="10" fill="none" stroke="#34D399" opacity=".5"><animate attributeName="r" values="5;14;5" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;0;.6" dur="1.6s" repeatCount="indefinite"/></circle>
+    <text x="60" y="55" font-family="'JetBrains Mono','Fira Code','SFMono-Regular',Consolas,'Liberation Mono',monospace" font-size="13" font-weight="700" fill="#34D399" text-anchor="start" letter-spacing="3">SYSTEM ONLINE</text>
+    <text x="1160" y="55" font-family="'JetBrains Mono','Fira Code','SFMono-Regular',Consolas,'Liberation Mono',monospace" font-size="13" font-weight="400" fill="#8B9BB4" text-anchor="end" letter-spacing="2">1.83°S · 78.18°W · ECUADOR</text>
+    <text x="60" y="76" font-family="'JetBrains Mono','Fira Code','SFMono-Regular',Consolas,'Liberation Mono',monospace" font-size="11" font-weight="400" fill="#4B5B78" text-anchor="start" letter-spacing="2">build 2026.12 · uptime ∞</text>
+    <text x="1160" y="76" font-family="'JetBrains Mono','Fira Code','SFMono-Regular',Consolas,'Liberation Mono',monospace" font-size="11" font-weight="400" fill="#4B5B78" text-anchor="end" letter-spacing="2">node: shuar-dev-01</text>
+  </g>
+  <text x="600" y="132" font-family="'JetBrains Mono','Fira Code','SFMono-Regular',Consolas,'Liberation Mono',monospace" font-size="15" font-weight="600" fill="#22D3EE" text-anchor="middle" letter-spacing="5">‹/› FULL-STACK · CLOUD · AI ENGINEER</text>
+  <text x="600" y="214" font-family="'Segoe UI','Inter',Ubuntu,'Helvetica Neue',Arial,sans-serif" font-size="88" font-weight="800" text-anchor="middle" letter-spacing="8" fill="#22D3EE" opacity=".35" filter="url(#soft)">KAAR JOSEPH</text>
+  <text x="600" y="214" font-family="'Segoe UI','Inter',Ubuntu,'Helvetica Neue',Arial,sans-serif" font-size="88" font-weight="800" text-anchor="middle" letter-spacing="8" fill="url(#brand)">KAAR JOSEPH</text>
+  <text x="600" y="254" font-family="'Segoe UI','Inter',Ubuntu,'Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#8B9BB4" text-anchor="middle" letter-spacing=".5">Ingeniero en Ciencias Computacionales  ·  Raíces Shuar  ·  Ecuador</text>
+  <rect x="273" y="272" width="653" height="38" rx="10" fill="#0B1120" stroke="#24345A"/>
+  <circle cx="291" cy="291" r="4" fill="#F472B6"/><circle cx="305" cy="291" r="4" fill="#F59E0B"/><circle cx="319" cy="291" r="4" fill="#34D399"/>
+  <clipPath id="typing"><rect x="333" y="276" height="30" width="0">
+    <animate attributeName="width" values="0;583;583;0" keyTimes="0;.55;.92;1" dur="7s" repeatCount="indefinite"/>
+  </rect></clipPath>
+  <g clip-path="url(#typing)"><text x="335" y="296" font-family="'JetBrains Mono','Fira Code','SFMono-Regular',Consolas,'Liberation Mono',monospace" font-size="14" font-weight="400" fill="#E6EDF3" text-anchor="start" >$ deploy --stack next,nest,flutter --cloud digitalocean,vercel,render</text></g>
+  <rect x="335" y="281" width="8" height="18" fill="#22D3EE">
+    <animate attributeName="x" values="335;921;921;335" keyTimes="0;.55;.92;1" dur="7s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="1;0;1" dur=".8s" repeatCount="indefinite"/>
+  </rect>
+  <g opacity=".75"><path d="M30 413.0L44 406L58 413.0L44 420Z M37.63636363636364 413.0L44 409.1818181818182L50.36363636363636 413.0L44 416.8181818181818Z M58 413.0L72 406L86 413.0L72 420Z M65.63636363636364 413.0L72 409.1818181818182L78.36363636363636 413.0L72 416.8181818181818Z M86 413.0L100 406L114 413.0L100 420Z M93.63636363636364 413.0L100 409.1818181818182L106.36363636363636 413.0L100 416.8181818181818Z M114 413.0L128 406L142 413.0L128 420Z M121.63636363636364 413.0L128 409.1818181818182L134.36363636363637 413.0L128 416.8181818181818Z M142 413.0L156 406L170 413.0L156 420Z M149.63636363636363 413.0L156 409.1818181818182L162.36363636363637 413.0L156 416.8181818181818Z M170 413.0L184 406L198 413.0L184 420Z M177.63636363636363 413.0L184 409.1818181818182L190.36363636363637 413.0L184 416.8181818181818Z M198 413.0L212 406L226 413.0L212 420Z M205.63636363636363 413.0L212 409.1818181818182L218.36363636363637 413.0L212 416.8181818181818Z M226 413.0L240 406L254 413.0L240 420Z M233.63636363636363 413.0L240 409.1818181818182L246.36363636363637 413.0L240 416.8181818181818Z M254 413.0L268 406L282 413.0L268 420Z M261.6363636363636 413.0L268 409.1818181818182L274.3636363636364 413.0L268 416.8181818181818Z M282 413.0L296 406L310 413.0L296 420Z M289.6363636363636 413.0L296 409.1818181818182L302.3636363636364 413.0L296 416.8181818181818Z M310 413.0L324 406L338 413.0L324 420Z M317.6363636363636 413.0L324 409.1818181818182L330.3636363636364 413.0L324 416.8181818181818Z M338 413.0L352 406L366 413.0L352 420Z M345.6363636363636 413.0L352 409.1818181818182L358.3636363636364 413.0L352 416.8181818181818Z M366 413.0L380 406L394 413.0L380 420Z M373.6363636363636 413.0L380 409.1818181818182L386.3636363636364 413.0L380 416.8181818181818Z M394 413.0L408 406L422 413.0L408 420Z M401.6363636363636 413.0L408 409.1818181818182L414.3636363636364 413.0L408 416.8181818181818Z M422 413.0L436 406L450 413.0L436 420Z M429.6363636363636 413.0L436 409.1818181818182L442.3636363636364 413.0L436 416.8181818181818Z M450 413.0L464 406L478 413.0L464 420Z M457.6363636363636 413.0L464 409.1818181818182L470.3636363636364 413.0L464 416.8181818181818Z M478 413.0L492 406L506 413.0L492 420Z M485.6363636363636 413.0L492 409.1818181818182L498.3636363636364 413.0L492 416.8181818181818Z M506 413.0L520 406L534 413.0L520 420Z M513.6363636363636 413.0L520 409.1818181818182L526.3636363636364 413.0L520 416.8181818181818Z M534 413.0L548 406L562 413.0L548 420Z M541.6363636363636 413.0L548 409.1818181818182L554.3636363636364 413.0L548 416.8181818181818Z M562 413.0L576 406L590 413.0L576 420Z M569.6363636363636 413.0L576 409.1818181818182L582.3636363636364 413.0L576 416.8181818181818Z M590 413.0L604 406L618 413.0L604 420Z M597.6363636363636 413.0L604 409.1818181818182L610.3636363636364 413.0L604 416.8181818181818Z M618 413.0L632 406L646 413.0L632 420Z M625.6363636363636 413.0L632 409.1818181818182L638.3636363636364 413.0L632 416.8181818181818Z M646 413.0L660 406L674 413.0L660 420Z M653.6363636363636 413.0L660 409.1818181818182L666.3636363636364 413.0L660 416.8181818181818Z M674 413.0L688 406L702 413.0L688 420Z M681.6363636363636 413.0L688 409.1818181818182L694.3636363636364 413.0L688 416.8181818181818Z M702 413.0L716 406L730 413.0L716 420Z M709.6363636363636 413.0L716 409.1818181818182L722.3636363636364 413.0L716 416.8181818181818Z M730 413.0L744 406L758 413.0L744 420Z M737.6363636363636 413.0L744 409.1818181818182L750.3636363636364 413.0L744 416.8181818181818Z M758 413.0L772 406L786 413.0L772 420Z M765.6363636363636 413.0L772 409.1818181818182L778.3636363636364 413.0L772 416.8181818181818Z M786 413.0L800 406L814 413.0L800 420Z M793.6363636363636 413.0L800 409.1818181818182L806.3636363636364 413.0L800 416.8181818181818Z M814 413.0L828 406L842 413.0L828 420Z M821.6363636363636 413.0L828 409.1818181818182L834.3636363636364 413.0L828 416.8181818181818Z M842 413.0L856 406L870 413.0L856 420Z M849.6363636363636 413.0L856 409.1818181818182L862.3636363636364 413.0L856 416.8181818181818Z M870 413.0L884 406L898 413.0L884 420Z M877.6363636363636 413.0L884 409.1818181818182L890.3636363636364 413.0L884 416.8181818181818Z M898 413.0L912 406L926 413.0L912 420Z M905.6363636363636 413.0L912 409.1818181818182L918.3636363636364 413.0L912 416.8181818181818Z M926 413.0L940 406L954 413.0L940 420Z M933.6363636363636 413.0L940 409.1818181818182L946.3636363636364 413.0L940 416.8181818181818Z M954 413.0L968 406L982 413.0L968 420Z M961.6363636363636 413.0L968 409.1818181818182L974.3636363636364 413.0L968 416.8181818181818Z M982 413.0L996 406L1010 413.0L996 420Z M989.6363636363636 413.0L996 409.1818181818182L1002.3636363636364 413.0L996 416.8181818181818Z M1010 413.0L1024 406L1038 413.0L1024 420Z M1017.6363636363636 413.0L1024 409.1818181818182L1030.3636363636363 413.0L1024 416.8181818181818Z M1038 413.0L1052 406L1066 413.0L1052 420Z M1045.6363636363637 413.0L1052 409.1818181818182L1058.3636363636363 413.0L1052 416.8181818181818Z M1066 413.0L1080 406L1094 413.0L1080 420Z M1073.6363636363637 413.0L1080 409.1818181818182L1086.3636363636363 413.0L1080 416.8181818181818Z M1094 413.0L1108 406L1122 413.0L1108 420Z M1101.6363636363637 413.0L1108 409.1818181818182L1114.3636363636363 413.0L1108 416.8181818181818Z M1122 413.0L1136 406L1150 413.0L1136 420Z M1129.6363636363637 413.0L1136 409.1818181818182L1142.3636363636363 413.0L1136 416.8181818181818Z M1150 413.0L1164 406L1178 413.0L1164 420Z M1157.6363636363637 413.0L1164 409.1818181818182L1170.3636363636363 413.0L1164 416.8181818181818Z" fill="none" stroke="url(#brand)" stroke-width="1.4"/><path d="M30 426 L44 432 L58 426 L72 432 L86 426 L100 432 L114 426 L128 432 L142 426 L156 432 L170 426 L184 432 L198 426 L212 432 L226 426 L240 432 L254 426 L268 432 L282 426 L296 432 L310 426 L324 432 L338 426 L352 432 L366 426 L380 432 L394 426 L408 432 L422 426 L436 432 L450 426 L464 432 L478 426 L492 432 L506 426 L520 432 L534 426 L548 432 L562 426 L576 432 L590 426 L604 432 L618 426 L632 432 L646 426 L660 432 L674 426 L688 432 L702 426 L716 432 L730 426 L744 432 L758 426 L772 432 L786 426 L800 432 L814 426 L828 432 L842 426 L856 432 L870 426 L884 432 L898 426 L912 432 L926 426 L940 432 L954 426 L968 432 L982 426 L996 432 L1010 426 L1024 432 L1038 426 L1052 432 L1066 426 L1080 432 L1094 426 L1108 432 L1122 426 L1136 432 L1150 426 L1164 432" fill="none" stroke="url(#brand)" stroke-width="1" opacity=".6"/></g>
+
+</svg>
