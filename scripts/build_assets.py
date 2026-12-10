@@ -1,195 +1,280 @@
-"""Genera los SVG del perfil: cabecera, tarjeta "sobre mí", títulos de sección y pie.
+"""Genera los gráficos SVG del perfil: cabecera con partículas, títulos de sección,
+tarjetas de proyecto y pie.
 
     python scripts/build_assets.py
 
-Paleta «Amazonía»: tinta verde oscura, jade como color principal y oro como
-acento puntual. Cambia los tokens de abajo y todo el perfil se regenera igual.
+Toda la estética sale de los tokens de abajo. Los textos de las tarjetas están en
+PROJECTS y RESEARCH.
 """
 from __future__ import annotations
 
+import math
+import random
 from pathlib import Path
 from xml.sax.saxutils import escape
 
 OUT = Path(__file__).resolve().parent.parent / "assets"
 
-# ─── Tokens ────────────────────────────────────────────────────────────────
-INK = "#0E1512"      # fondo
-PANEL = "#131C18"    # superficies
-LINE = "#22302A"     # bordes
-TEXT = "#E6EDE9"
-MUTED = "#93A69D"
-DIM = "#55675E"
-JADE = "#3DDC97"     # principal
-MINT = "#9FEFCB"     # degradado del jade
-GOLD = "#E9B949"     # acento (usar poco)
-MONO = "'JetBrains Mono','Fira Code','SFMono-Regular',Consolas,'Liberation Mono',monospace"
-SANS = "'Segoe UI','Inter',Ubuntu,'Helvetica Neue',Arial,sans-serif"
-W = 1200
+# ─── Paleta ────────────────────────────────────────────────────────────────
+BG = "#070B18"
+PANEL = "#0C1326"
+LINE = "#1B2643"
+TEXT = "#EAF0FF"
+MUTED = "#9AA6C4"
+DIM = "#5D6A8C"
+SKY = "#38BDF8"
+BLUE = "#4C8DFF"
+VIOLET = "#8B7CFF"
+SANS = "'Segoe UI','Inter','Helvetica Neue',Ubuntu,Arial,sans-serif"
 
 
 def e(s: str) -> str:
     return escape(s, {'"': "&quot;"})
 
 
-def t(x, y, s, size=14, fill=TEXT, font=MONO, weight=400, anchor="start", extra="") -> str:
-    return (f'<text x="{x:.0f}" y="{y:.0f}" font-family="{font}" font-size="{size}" font-weight="{weight}" '
+def t(x, y, s, size=15, fill=TEXT, weight=400, anchor="start", extra="") -> str:
+    return (f'<text x="{x:.1f}" y="{y:.1f}" font-family="{SANS}" font-size="{size}" font-weight="{weight}" '
             f'fill="{fill}" text-anchor="{anchor}" {extra}>{e(s)}</text>')
 
 
-DEFS = f"""
-  <defs>
-    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
-      <circle cx="1.5" cy="1.5" r="1" fill="{LINE}"/>
-    </pattern>
-    <radialGradient id="glowA"><stop offset="0" stop-color="{JADE}" stop-opacity=".22"/><stop offset="1" stop-color="{JADE}" stop-opacity="0"/></radialGradient>
-    <radialGradient id="glowB"><stop offset="0" stop-color="{GOLD}" stop-opacity=".12"/><stop offset="1" stop-color="{GOLD}" stop-opacity="0"/></radialGradient>
-    <linearGradient id="name" x1="0" x2="1" spreadMethod="reflect">
-      <stop offset="0" stop-color="{JADE}"/><stop offset=".55" stop-color="{MINT}"/><stop offset="1" stop-color="{GOLD}"/>
-      <animateTransform attributeName="gradientTransform" type="translate" values="-.5 0;.5 0;-.5 0" dur="10s" repeatCount="indefinite"/>
+def defs(extra: str = "") -> str:
+    return f"""<defs>
+    <linearGradient id="brand" x1="0" x2="1" spreadMethod="reflect">
+      <stop offset="0" stop-color="{SKY}"/><stop offset=".5" stop-color="{BLUE}"/><stop offset="1" stop-color="{VIOLET}"/>
+      <animateTransform attributeName="gradientTransform" type="translate" values="-.6 0;.6 0;-.6 0" dur="12s" repeatCount="indefinite"/>
     </linearGradient>
-    <linearGradient id="rule" x1="0" x2="1"><stop offset="0" stop-color="{JADE}" stop-opacity=".8"/><stop offset="1" stop-color="{JADE}" stop-opacity="0"/></linearGradient>
-    <filter id="blur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+    <linearGradient id="fadeLine" x1="0" x2="1">
+      <stop offset="0" stop-color="{BLUE}" stop-opacity=".9"/><stop offset="1" stop-color="{BLUE}" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="aurora" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="55"/></filter>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    {extra}
   </defs>"""
 
 
-def frame(h: int, rx: int = 14, glow: bool = True, dots: bool = False) -> str:
-    g = ""
-    if glow:
-        g = (f'<circle cx="{W*0.15:.0f}" cy="0" r="{max(h, 300)*0.9:.0f}" fill="url(#glowA)"/>'
-             f'<circle cx="{W*0.92:.0f}" cy="{h:.0f}" r="{max(h, 300)*0.8:.0f}" fill="url(#glowB)"/>')
-    d = f'<rect width="{W}" height="{h}" fill="url(#dots)" opacity=".7"/>' if dots else ""
-    return (f'<clipPath id="clip"><rect width="{W}" height="{h}" rx="{rx}"/></clipPath>'
-            f'<g clip-path="url(#clip)"><rect width="{W}" height="{h}" fill="{INK}"/>{g}{d}</g>'
-            f'<rect x=".5" y=".5" width="{W-1}" height="{h-1}" rx="{rx}" fill="none" stroke="{LINE}"/>')
+def doc(w: int, h: int, body: str, title: str, extra_defs: str = "") -> str:
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
+            f'role="img" aria-label="{e(title)}"><title>{e(title)}</title>{defs(extra_defs)}{body}\n</svg>\n')
 
 
-def band(x: float, y: float, w: float, s: float = 7, color: str = JADE, opacity: float = .55) -> str:
-    """Franja de rombos escalonados, inspirada en los diseños geométricos Shuar."""
-    parts = []
-    step = s * 4
-    k = 0
-    while x + k * step + step <= x + w + 0.1:
-        cx = x + k * step + step / 2
-        parts.append(f"M{cx-s*2} {y}L{cx} {y-s}L{cx+s*2} {y}L{cx} {y+s}Z")
-        parts.append(f"M{cx-s*.8} {y}L{cx} {y-s*.4}L{cx+s*.8} {y}L{cx} {y+s*.4}Z")
-        k += 1
-    return (f'<path d="{" ".join(parts)}" fill="none" stroke="{color}" stroke-width="1.2" '
-            f'stroke-linejoin="round" opacity="{opacity}"/>')
+def panel(w: int, h: int, rx: int = 18) -> str:
+    return (f'<clipPath id="clip"><rect width="{w}" height="{h}" rx="{rx}"/></clipPath>'
+            f'<rect width="{w}" height="{h}" rx="{rx}" fill="{BG}"/>')
 
 
-def svg(h: int, body: str, title: str) -> str:
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{h}" viewBox="0 0 {W} {h}" '
-            f'role="img" aria-label="{e(title)}"><title>{e(title)}</title>{DEFS}{body}\n</svg>\n')
+def aurora(w: int, h: int, scale: float = 1.0) -> str:
+    """Manchas de luz difusas que se desplazan lentamente (efecto «aurora»)."""
+    blobs = [
+        (w * .18, h * .15, 260, BLUE, .55, "0 0;60 30;0 0", 18),
+        (w * .82, h * .25, 240, VIOLET, .45, "0 0;-50 40;0 0", 22),
+        (w * .55, h * 1.05, 280, SKY, .30, "0 0;40 -30;0 0", 20),
+    ]
+    out = []
+    for cx, cy, r, c, op, vals, dur in blobs:
+        out.append(f'<ellipse cx="{cx:.0f}" cy="{cy:.0f}" rx="{r*scale:.0f}" ry="{r*scale*.55:.0f}" fill="{c}" '
+                   f'opacity="{op}" filter="url(#aurora)"><animateTransform attributeName="transform" type="translate" '
+                   f'values="{vals}" dur="{dur}s" repeatCount="indefinite"/></ellipse>')
+    return f'<g clip-path="url(#clip)">{"".join(out)}</g>'
+
+
+def particles(w: int, h: int, n: int, seed: int, link: float = 125, avoid=None) -> str:
+    """Red de partículas a la deriva unidas por líneas finas (estilo Gemini / Framer Motion)."""
+    rnd = random.Random(seed)
+    dur = 24
+    pts = []
+    while len(pts) < n:
+        x, y = rnd.uniform(16, w - 16), rnd.uniform(16, h - 16)
+        if avoid and avoid[0] < x < avoid[2] and avoid[1] < y < avoid[3] and rnd.random() < .75:
+            continue
+        ang = rnd.uniform(0, math.tau)
+        amp = rnd.uniform(18, 42)
+        dx, dy = math.cos(ang) * amp, math.sin(ang) * amp
+        xs = [x, x + dx, x + dx * .3 - dy * .5, x]
+        ys = [y, y + dy, y + dy * .3 + dx * .5, y]
+        pts.append((xs, ys, -rnd.uniform(0, dur), rnd.uniform(.9, 2.3), rnd.choice([SKY, BLUE, VIOLET, TEXT]),
+                    rnd.uniform(.35, .95)))
+
+    def vals(a):
+        return ";".join(f"{v:.1f}" for v in a)
+
+    spline = 'calcMode="spline" keyTimes="0;.33;.66;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1"'
+    lines, dots = [], []
+    for i in range(n):
+        for j in range(i + 1, n):
+            xi, yi, bi = pts[i][0][0], pts[i][1][0], pts[i][2]
+            xj, yj, bj = pts[j][0][0], pts[j][1][0], pts[j][2]
+            d = math.hypot(xi - xj, yi - yj)
+            if d < link:
+                op = .28 * (1 - d / link) + .04
+                lines.append(
+                    f'<line stroke="{SKY}" stroke-width=".7" opacity="{op:.2f}">'
+                    f'<animate attributeName="x1" values="{vals(pts[i][0])}" dur="{dur}s" begin="{bi:.1f}s" repeatCount="indefinite" {spline}/>'
+                    f'<animate attributeName="y1" values="{vals(pts[i][1])}" dur="{dur}s" begin="{bi:.1f}s" repeatCount="indefinite" {spline}/>'
+                    f'<animate attributeName="x2" values="{vals(pts[j][0])}" dur="{dur}s" begin="{bj:.1f}s" repeatCount="indefinite" {spline}/>'
+                    f'<animate attributeName="y2" values="{vals(pts[j][1])}" dur="{dur}s" begin="{bj:.1f}s" repeatCount="indefinite" {spline}/>'
+                    f'</line>')
+    for xs, ys, b, r, c, op in pts:
+        tw = 2.5 + (abs(b) % 3)
+        dots.append(
+            f'<circle r="{r:.1f}" fill="{c}" opacity="{op:.2f}">'
+            f'<animate attributeName="cx" values="{vals(xs)}" dur="{dur}s" begin="{b:.1f}s" repeatCount="indefinite" {spline}/>'
+            f'<animate attributeName="cy" values="{vals(ys)}" dur="{dur}s" begin="{b:.1f}s" repeatCount="indefinite" {spline}/>'
+            f'<animate attributeName="opacity" values="{op:.2f};{op*.3:.2f};{op:.2f}" dur="{tw:.1f}s" repeatCount="indefinite"/>'
+            f'</circle>')
+    return f'<g clip-path="url(#clip)">{"".join(lines)}{"".join(dots)}</g>'
+
+
+def border(w: int, h: int, rx: int = 18, op: float = .55) -> str:
+    return (f'<rect x=".75" y=".75" width="{w-1.5}" height="{h-1.5}" rx="{rx}" fill="none" stroke="{LINE}" stroke-width="1.5"/>'
+            f'<rect x=".75" y=".75" width="{w-1.5}" height="{h-1.5}" rx="{rx}" fill="none" stroke="url(#brand)" '
+            f'stroke-width="1.5" opacity="{op}"/>')
 
 
 # ─── Cabecera ──────────────────────────────────────────────────────────────
 def header() -> str:
-    H = 360
-    cmd = "$ deploy --stack next,nest,flutter --cloud aws,gcp,digitalocean"
-    cw = len(cmd) * 8.43
-    bw = cw + 76
-    bx = (W - bw) / 2
+    W, H = 1200, 400
+    vignette = (f'<radialGradient id="vig" cx="50%" cy="50%" r="50%">'
+                f'<stop offset="0" stop-color="{BG}" stop-opacity=".85"/><stop offset="1" stop-color="{BG}" stop-opacity="0"/></radialGradient>')
+    role = "INGENIERO EN CIENCIAS COMPUTACIONALES"
+    rw = len(role) * 8.6 + 40
     body = f"""
-  {frame(H, dots=True)}
-  <g>
-    <circle cx="48" cy="44" r="4.5" fill="{JADE}"><animate attributeName="opacity" values="1;.25;1" dur="2s" repeatCount="indefinite"/></circle>
-    {t(64, 49, "DISPONIBLE PARA PROYECTOS", 12, JADE, weight=700, extra='letter-spacing="2.5"')}
-    {t(W-44, 49, "ECUADOR · UTC−5", 12, MUTED, anchor="end", extra='letter-spacing="2.5"')}
-  </g>
-  {t(600, 112, "FULL-STACK · CLOUD · IA", 14, GOLD, weight=700, anchor="middle", extra='letter-spacing="6"')}
-  <text x="600" y="190" font-family="{SANS}" font-size="84" font-weight="800" text-anchor="middle" letter-spacing="6" fill="{JADE}" opacity=".35" filter="url(#blur)">KAAR JOSEPH</text>
-  <text x="600" y="190" font-family="{SANS}" font-size="84" font-weight="800" text-anchor="middle" letter-spacing="6" fill="url(#name)">KAAR JOSEPH</text>
-  {t(600, 228, "Ingeniero en Ciencias Computacionales  ·  Pueblo Shuar  ·  Ecuador", 18, MUTED, SANS, anchor="middle")}
-  <rect x="{bx:.0f}" y="252" width="{bw:.0f}" height="40" rx="10" fill="{PANEL}" stroke="{LINE}"/>
-  {t(bx+20, 277, "❯", 14, JADE, weight=700)}
-  <clipPath id="typing"><rect x="{bx+40:.0f}" y="256" height="32" width="0">
-    <animate attributeName="width" values="0;{cw:.0f};{cw:.0f};0" keyTimes="0;.5;.93;1" dur="8s" repeatCount="indefinite"/>
-  </rect></clipPath>
-  <g clip-path="url(#typing)">{t(bx+40, 277, cmd, 14, TEXT)}</g>
-  <rect y="263" width="8" height="18" fill="{JADE}">
-    <animate attributeName="x" values="{bx+42:.0f};{bx+44+cw:.0f};{bx+44+cw:.0f};{bx+42:.0f}" keyTimes="0;.5;.93;1" dur="8s" repeatCount="indefinite"/>
-    <animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/>
-  </rect>
-  {band(48, 326, W-96)}
+  {panel(W, H, 22)}
+  {aurora(W, H)}
+  {particles(W, H, 56, seed=11, link=115, avoid=(300, 90, 900, 320))}
+  <ellipse cx="600" cy="205" rx="430" ry="150" fill="url(#vig)"/>
+  <rect x="{600-rw/2:.0f}" y="92" width="{rw:.0f}" height="32" rx="16" fill="{PANEL}" fill-opacity=".85" stroke="{LINE}"/>
+  <circle cx="{600-rw/2+18:.0f}" cy="108" r="4" fill="{SKY}"><animate attributeName="opacity" values="1;.3;1" dur="2.4s" repeatCount="indefinite"/></circle>
+  {t(600 + 8, 113, role, 13, MUTED, 600, "middle", 'letter-spacing="2.5"')}
+  <text x="600" y="214" font-family="{SANS}" font-size="86" font-weight="800" text-anchor="middle" letter-spacing="-1" fill="url(#brand)">Kaar Joseph</text>
+  {t(600, 258, "Desarrollo full-stack  ·  Inteligencia artificial  ·  Automatización", 21, TEXT, 500, "middle")}
+  {t(600, 296, "Profesional Shuar  ·  Ecuador", 16, MUTED, 400, "middle", 'letter-spacing=".5"')}
+  {border(W, H, 22, .5)}
 """
-    return svg(H, body, "Kaar Joseph — Full-Stack · Cloud · IA")
+    return doc(W, H, body, "Kaar Joseph — Ingeniero en Ciencias Computacionales", vignette)
 
 
-# ─── Sobre mí (terminal) ───────────────────────────────────────────────────
-ABOUT = [
-    ("rol", "Full-Stack & Cloud Engineer"),
-    ("formación", "Ing. Ciencias Computacionales — Universidad Politécnica Salesiana"),
-    ("origen", "Ecuador · Pueblo Shuar"),
-    ("frontend", "Next.js · React · Angular · Tailwind CSS"),
-    ("móvil", "Flutter · Android"),
-    ("backend", "NestJS · Node.js · Go · Django · Flask · Spring Boot"),
-    ("datos", "PostgreSQL + PostGIS · Prisma · Redis · MongoDB"),
-    ("cloud", "AWS · Google Cloud · DigitalOcean · Vercel · Render"),
-    ("devops", "Docker · GitHub Actions · Turborepo · pnpm"),
-    ("ia", "Visión por computador · NLP · cómputo paralelo con CUDA"),
-    ("enfoque", "SaaS multi-tenant · apps offline-first · arquitectura modular"),
+# ─── Títulos de sección ────────────────────────────────────────────────────
+def section(title: str) -> str:
+    W, H = 1200, 58
+    tw = len(title) * 13.6
+    x0 = 56 + tw + 22
+    body = f"""
+  {panel(W, H, 14)}
+  <rect x="24" y="19" width="4" height="20" rx="2" fill="url(#brand)"/>
+  {t(42, 37, title, 22, TEXT, 700)}
+  <rect x="{x0:.0f}" y="28.5" width="{W-40-x0:.0f}" height="1.2" fill="url(#fadeLine)"/>
+  <circle cy="29" r="2.6" fill="{SKY}" filter="url(#glow)">
+    <animate attributeName="cx" values="{x0:.0f};{W-60};{x0:.0f}" dur="7s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/>
+  </circle>
+  <rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="14" fill="none" stroke="{LINE}"/>
+"""
+    return doc(W, H, body, title)
+
+
+# ─── Tarjetas ──────────────────────────────────────────────────────────────
+def wrap(s: str, size: float, width: float) -> list[str]:
+    per = int(width / (size * .52))
+    lines, cur = [], ""
+    for word in s.split():
+        if len(cur) + len(word) + 1 > per:
+            lines.append(cur)
+            cur = word
+        else:
+            cur = f"{cur} {word}".strip()
+    return lines + [cur] if cur else lines
+
+
+def card(name: str, kind: str, desc: str, tags: list[str], status: str = "", w: int = 590, h: int = 236,
+         seed: int = 1) -> str:
+    lines = wrap(desc, 15, w - 64)[:4]
+    chip = ""
+    if status:
+        cw = len(status) * 7.4 + 30
+        chip = (f'<rect x="{w-28-cw:.0f}" y="24" width="{cw:.0f}" height="26" rx="13" fill="{BLUE}" fill-opacity=".14" stroke="{BLUE}" stroke-opacity=".5"/>'
+                f'<circle cx="{w-28-cw+14:.0f}" cy="37" r="3.2" fill="{SKY}"><animate attributeName="opacity" values="1;.3;1" dur="2s" repeatCount="indefinite"/></circle>'
+                + t(w - 28 - cw + 24, 41.5, status, 12, TEXT, 600))
+    pills, x = [], 32
+    for tag in tags:
+        pw = len(tag) * 7.3 + 22
+        pills.append(f'<rect x="{x:.0f}" y="{h-50}" width="{pw:.0f}" height="26" rx="7" fill="{PANEL}" stroke="{LINE}"/>'
+                     + t(x + pw / 2, h - 32.5, tag, 12.5, MUTED, 600, "middle"))
+        x += pw + 8
+    body = f"""
+  {panel(w, h)}
+  <g clip-path="url(#clip)">
+    <ellipse cx="{w*.95:.0f}" cy="0" rx="190" ry="110" fill="{BLUE}" opacity=".35" filter="url(#aurora)"/>
+    <ellipse cx="0" cy="{h:.0f}" rx="150" ry="90" fill="{VIOLET}" opacity=".22" filter="url(#aurora)"/>
+  </g>
+  {particles(w, h, 12, seed=seed, link=95, avoid=(0, 50, w * .8, h - 56))}
+  {t(32, 42, kind.upper(), 12, SKY, 700, extra='letter-spacing="2"')}
+  {chip}
+  {t(32, 84, name, 27, TEXT, 800)}
+  {''.join(t(32, 116 + i * 22, ln, 15, '#B9C4DE') for i, ln in enumerate(lines))}
+  {''.join(pills)}
+  {border(w, h, 18, .4)}
+"""
+    return doc(w, h, body, f"{name} — {kind}")
+
+
+PROJECTS = [
+    ("pandora", "PANDORA Soft ERP", "Gestión empresarial", "",
+     "ERP multi-empresa con aislamiento estricto de datos, control de acceso por roles (RBAC) y facturación electrónica bajo normativa del SRI. Liderazgo técnico desde su concepción.",
+     ["Next.js", "NestJS", "Prisma", "PostgreSQL"]),
+    ("trazza", "TRAZZA", "Trazabilidad agrícola", "En desarrollo",
+     "Plataforma para la trazabilidad integral del producto agrícola: cada etapa del ciclo queda registrada de forma inmutable y se consulta mediante códigos QR.",
+     ["Next.js", "NestJS", "PostgreSQL", "Flutter"]),
+    ("financiero", "Mensajería financiera", "Interoperabilidad bancaria", "",
+     "Sistema de mensajería basado en eventos para notificaciones de instituciones financieras, con pruebas de carga y estrés y monitoreo en tiempo real de servicios críticos.",
+     ["Go", "Python", "Node.js", "TypeScript"]),
+    ("conversa", "Conversa CRM", "Relación con clientes", "En desarrollo",
+     "Sistema omnicanal para centralizar las conversaciones con los clientes y organizar los flujos de atención y seguimiento en un solo lugar.",
+     ["Omnicanal", "WhatsApp", "Docker"]),
+    ("yusa", "Yusa", "Comercio electrónico", "",
+     "Backend de una plataforma e-commerce para la integración digital de productores locales: lógica de negocio, flujos de usuario e inventario.",
+     ["Node.js", "TypeScript", "NestJS", "Prisma"]),
+    ("senescyt", "Automatización SENESCYT", "Web scraping", "",
+     "Extracción automatizada de títulos de educación superior (institutos y universidades) a partir del número de cédula, con procesamiento de imágenes.",
+     ["Python", "Selenium", "OpenCV"]),
+    ("amira", "Amira", "Inteligencia artificial", "",
+     "Asistente virtual con visión artificial que analiza en tiempo real las expresiones faciales y las respuestas emocionales del usuario.",
+     ["Python", "OpenCV", "Deep Learning"]),
+    ("emotionslens", "EmotionsLens", "Visión artificial", "",
+     "Sistema de reconocimiento facial que detecta y clasifica emociones mediante modelos de inteligencia artificial.",
+     ["Python", "Deep Learning", "Android"]),
 ]
 
-
-def about() -> str:
-    H = 120 + len(ABOUT) * 27 + 40
-    rows = []
-    for i, (k, v) in enumerate(ABOUT):
-        y = 128 + i * 27
-        rows.append(t(64, y, k, 15, JADE, weight=700) + t(206, y, v, 15, TEXT))
-    body = f"""
-  {frame(H, glow=True)}
-  <path d="M.5 44V14A13.5 13.5 0 0 1 14 .5h{W-28}A13.5 13.5 0 0 1 {W-.5} 14v30z" fill="{PANEL}"/>
-  <line x1="0" y1="44" x2="{W}" y2="44" stroke="{LINE}"/>
-  <circle cx="28" cy="22" r="6" fill="{LINE}"/><circle cx="48" cy="22" r="6" fill="{LINE}"/><circle cx="68" cy="22" r="6" fill="{JADE}"/>
-  {t(600, 27, "kaar@shuar ~ whoami", 13, MUTED, anchor="middle")}
-  {t(40, 86, "❯", 15, JADE, weight=700)}{t(64, 86, "cat perfil.yml", 15, MUTED)}
-  <line x1="40" y1="{H-56}" x2="40" y2="104" stroke="{LINE}" stroke-width="2"/>
-  {''.join(rows)}
-  {t(40, H-24, "❯", 15, JADE, weight=700)}
-  <rect x="64" y="{H-37}" width="9" height="17" fill="{JADE}"><animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/></rect>
-  {band(W-40-30*8, H-30, 30*8, s=6, opacity=.45)}
-"""
-    return svg(H, body, "Sobre mí — Kaar Joseph")
-
-
-# ─── Título de sección ─────────────────────────────────────────────────────
-def section(num: str, title: str, hint: str) -> str:
-    H = 64
-    tx = 92
-    end = tx + len(title) * 19.5 + 26
-    hint_w = len(hint) * 7.2 + 24
-    stop = W - 28 - hint_w - 18
-    body = f"""
-  {frame(H, rx=12, glow=False)}
-  {t(28, 40, num, 16, GOLD, weight=700)}
-  {t(tx, 41, title.upper(), 22, TEXT, SANS, 800, extra='letter-spacing="3"')}
-  <rect x="{end:.0f}" y="31" width="{stop-end:.0f}" height="1.5" fill="url(#rule)"/>
-  <rect x="{W-28-hint_w:.0f}" y="19" width="{hint_w:.0f}" height="26" rx="6" fill="{PANEL}" stroke="{LINE}"/>
-  {t(W-28-hint_w/2, 36, hint, 12, MUTED, anchor="middle")}
-"""
-    return svg(H, body, title)
+RESEARCH = [
+    ("volk", "Texto a voz para el robot Volk", "Tesis de grado", "Investigación",
+     "Módulo de conversión de texto a voz (TTS) en español latinoamericano, basado en Deep Learning, para el asistente robótico Volk.",
+     ["Python", "PyTorch", "Coqui TTS"]),
+    ("ikiam", "IKIAM", "I+D · Agricultura", "MVP",
+     "Aplicación móvil que diagnostica enfermedades del cacao: modelos de Deep Learning, procesamiento nativo en C++ e interfaz en Flutter.",
+     ["Flutter", "C++", "TensorFlow", "FastAPI"]),
+]
 
 
 # ─── Pie ───────────────────────────────────────────────────────────────────
 def footer() -> str:
-    H = 150
+    W, H = 1200, 170
     body = f"""
-  {frame(H)}
-  {band(48, 34, W-96)}
-  {t(600, 86, "Explora, aprende y mejora continuamente; siempre hay algo nuevo que descubrir.", 18, TEXT, SANS, anchor="middle")}
-  {t(600, 118, "gracias por pasar · nos vemos en el código", 13, JADE, anchor="middle", extra='letter-spacing="2"')}
+  {panel(W, H, 22)}
+  {aurora(W, H, .7)}
+  {particles(W, H, 34, seed=5, avoid=(250, 40, 950, 140))}
+  {t(600, 82, "Explora, aprende y mejora continuamente.", 24, TEXT, 700, "middle")}
+  {t(600, 116, "Gracias por visitar mi perfil", 15, MUTED, 400, "middle", 'letter-spacing=".5"')}
+  {border(W, H, 22, .5)}
 """
-    return svg(H, body, "Gracias por visitar")
+    return doc(W, H, body, "Gracias por visitar")
 
 
 SECTIONS = {
-    "about": ("01", "Sobre mí", "whoami"),
-    "work": ("02", "Experiencia profesional", "producción"),
-    "projects": ("03", "Proyectos e investigación", "git log"),
-    "stack": ("04", "Tecnologías", "stack"),
-    "metrics": ("05", "Actividad", "github"),
-    "music": ("06", "Lo que suena", "spotify"),
+    "about": "Sobre mí",
+    "projects": "Proyectos destacados",
+    "research": "Investigación",
+    "stack": "Tecnologías",
+    "activity": "Actividad en GitHub",
+    "music": "Lo que me acompaña al programar",
 }
 
 
@@ -197,9 +282,11 @@ def main() -> None:
     OUT.mkdir(exist_ok=True)
     for old in OUT.glob("*.svg"):
         old.unlink()
-    files = {"header.svg": header(), "about.svg": about(), "footer.svg": footer()}
-    for key, args in SECTIONS.items():
-        files[f"title-{key}.svg"] = section(*args)
+    files = {"header.svg": header(), "footer.svg": footer()}
+    for key, title in SECTIONS.items():
+        files[f"title-{key}.svg"] = section(title)
+    for i, (key, name, kind, status, desc, tags) in enumerate(PROJECTS + RESEARCH):
+        files[f"card-{key}.svg"] = card(name, kind, desc, tags, status, seed=100 + i)
     for name, content in files.items():
         (OUT / name).write_text(content, encoding="utf-8", newline="\n")
         print(f"✓ assets/{name}")

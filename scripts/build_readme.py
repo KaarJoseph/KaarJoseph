@@ -1,215 +1,192 @@
-"""Genera README.md con insignias pequeñas y coherentes (mismo fondo, logo en jade).
+"""Genera README.md a partir de los gráficos de assets/ y de las listas de abajo.
 
-    python scripts/build_readme.py
+    python scripts/build_assets.py; python scripts/build_readme.py
 
-Edita las listas de abajo (redes, proyectos, tecnologías) y vuelve a ejecutarlo.
+Las insignias usan el logo oficial y el color de cada marca. AWS y LinkedIn ya no
+están en el catálogo de shields.io: sus logos están en scripts/icons/.
 """
 from __future__ import annotations
 
 import base64
+import re
 from pathlib import Path
 from urllib.parse import quote
+from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parent.parent
-INK, JADE = "0E1512", "3DDC97"
+ICONS = Path(__file__).resolve().parent / "icons"
 USER = "KaarJoseph"
+NAVY = "0C1326"
 
-# Íconos propios para lo que no está en simple-icons (mismo color jade).
-_CLOUD = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='#3DDC97' "
-          "d='M6.5 19a4.5 4.5 0 0 1-.4-8.98A6 6 0 0 1 17.7 8.6 5.2 5.2 0 0 1 17.5 19z'/></svg>")
-_DB = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='#3DDC97' "
-       "d='M12 2C7.6 2 4 3.3 4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5c0-1.7-3.6-3-8-3zm0 2c3.9 0 6 1.1 6 1s-2.1 1-6 1-6-.9-6-1 2.1-1 6-1z'/></svg>")
-_CASE = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='#3DDC97' "
-         "d='M9 3h6a2 2 0 0 1 2 2v2h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3V5a2 2 0 0 1 2-2zm0 4h6V5H9z'/></svg>")
-CUSTOM = {k: "data:image/svg+xml;base64," + base64.b64encode(v.encode()).decode() for k, v in
-          {"aws": _CLOUD, "db": _DB, "work": _CASE}.items()}
+
+def _icon(file: str | None = None, path: str | None = None, fill: str = "white") -> str:
+    """Logo propio como data URI (relleno blanco) para shields.io."""
+    if file:
+        svg = (ICONS / file).read_text(encoding="utf-8")
+        path = re.search(r'<path d="([^"]+)"', svg).group(1)
+    svg = f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='{fill}' d='{path}'/></svg>"
+    return "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
+
+
+GLOBE = ("M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-2.9a15.7 15.7 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 "
+         "1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8.2 8.2 0 0 1 0-4h3.4a16.5 16.5 0 0 0 0 4zm.8 2h2.9c.3 1.3.8 2.5 1.4 "
+         "3.6A8 8 0 0 1 5.1 16zM8 8H5.1a8 8 0 0 1 4.3-3.6C8.8 5.5 8.3 6.7 8 8zm4 12c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 "
+         "1.5-1.1 2.8-1.9 4zm2.3-6H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4zm.3 5.6c.6-1.1 1.1-2.3 1.4-3.6h2.9a8 "
+         "8 0 0 1-4.3 3.6zm1.7-5.6a16.5 16.5 0 0 0 0-4h3.4a8.2 8.2 0 0 1 0 4z")
+CUSTOM = {"aws": _icon("amazonaws.svg"), "linkedin": _icon("linkedin.svg"), "web": _icon(path=GLOBE)}
 
 
 def _label(s: str) -> str:
     return quote(s.replace("-", "--").replace("_", "__"), safe="")
 
 
-def badge(label: str, logo: str, size: str = "flat-square") -> str:
-    lg = quote(CUSTOM[logo], safe="") if logo in CUSTOM else logo
-    color = "" if logo in CUSTOM else f"&logoColor={JADE}"
-    url = f"https://img.shields.io/badge/{_label(label)}-{INK}?style={size}&logo={lg}{color}"
+def badge(label: str, color: str, logo: str | None, logo_color: str = "white", style: str = "flat-square") -> str:
+    url = f"https://img.shields.io/badge/{_label(label)}-{color}?style={style}"
+    if logo in CUSTOM:
+        # La URL con el logo embebido es demasiado larga para el proxy de imágenes de
+        # GitHub: se descarga la insignia una vez y se sirve desde el propio repo.
+        url += f"&logo={quote(CUSTOM[logo], safe='')}"
+        local = ROOT / "assets" / "badges" / f"{logo}-{style}.svg"
+        local.parent.mkdir(parents=True, exist_ok=True)
+        local.write_bytes(urlopen(Request(url, headers={"User-Agent": "readme-builder"}), timeout=30).read())
+        url = f"./assets/badges/{local.name}"
+    elif logo:
+        url += f"&logo={logo}&logoColor={logo_color}"
     return f'<img src="{url}" alt="{label}"/>'
 
 
-def link_badge(label: str, logo: str, href: str) -> str:
-    return f'<a href="{href}">{badge(label, logo, "for-the-badge")}</a>'
-
-
-# ─── Redes (@KaarJoseph) ───────────────────────────────────────────────────
+# ─── Redes ─────────────────────────────────────────────────────────────────
 SOCIAL = [
-    ("Portafolio", "netlify", "https://kaarjoseph.netlify.app/"),
-    ("GitHub @KaarJoseph", "github", f"https://github.com/{USER}"),
-    ("LinkedIn", "work", "https://www.linkedin.com/in/kaar-joseph-5612481a2/"),
-    ("Instagram @KaarJoseph", "instagram", f"https://www.instagram.com/{USER}/"),
-    ("Facebook @KaarJoseph", "facebook", f"https://www.facebook.com/{USER}"),
+    ("Portafolio", "web", "https://kaarjoseph.netlify.app/"),
+    ("LinkedIn", "linkedin", "https://www.linkedin.com/in/kaar-joseph-5612481a2/"),
+    ("GitHub", "github", f"https://github.com/{USER}"),
+    ("Instagram", "instagram", f"https://www.instagram.com/{USER}/"),
+    ("Facebook", "facebook", f"https://www.facebook.com/{USER}"),
 ]
 
-# ─── Proyectos: (nombre, enlace o None, contexto, descripción, [(insignia, logo)]) ─
-WORK = [
-    ("TRAZZA", None, "NANTAR TECH · AgriTech SaaS",
-     "Trazabilidad agrícola de origen (cacao, café y guayusa) lista para EUDR: panel web, PWA sin conexión y app móvil sobre datos geoespaciales.",
-     [("Next.js", "nextdotjs"), ("NestJS", "nestjs"), ("Flutter", "flutter"), ("PostGIS", "postgresql"), ("DigitalOcean", "digitalocean")]),
-    ("PANDORA ERP", f"https://github.com/{USER}/PANDORA-FRONTEND-ARCHITECTURE", "FSO · ERP en la nube",
-     "ERP multi-tenant con facturación electrónica del SRI, inventario, caja y contabilidad; arquitectura frontend modular por capas.",
-     [("Next.js", "nextdotjs"), ("NestJS", "nestjs"), ("Prisma", "prisma"), ("Redis", "redis"), ("Vercel", "vercel")]),
-    ("CONVERSA", None, "NANTAR TECH · Atención al cliente",
-     "Centro de atención omnicanal con WhatsApp: despliegue e integración de Chatwoot con Evolution API en contenedores.",
-     [("Docker", "docker"), ("WhatsApp", "whatsapp"), ("PostgreSQL", "postgresql")]),
-    ("Mensajería distribuida", None, "Pasantías · Backend",
-     "Intermediario en Go que recibe solicitudes REST y las deriva a un sistema de mensajería, incluso bajo alta demanda.",
-     [("Go", "go"), ("REST", "swagger")]),
-    ("Pruebas de carga", None, "Pasantías · Rendimiento",
-     "Simulación de usuarios reales con Locust para medir el comportamiento del sistema en distintos niveles de demanda.",
-     [("Python", "python"), ("Locust", "locust")]),
-    ("BioShuar", f"https://github.com/{USER}/BioShuarSites", "Corporación UNSA",
-     "Sitios, gestión segura de usuarios y enlaces para BioShuar, emprendimiento de la nacionalidad Shuar.",
-     [("TypeScript", "typescript"), ("Angular", "angular"), ("Python", "python")]),
-]
-
-PROJECTS = [
-    ("Amira", f"https://github.com/{USER}/Amira-Conectando-con-tu-bienestar", "IA · Bienestar",
-     "Asistente emocional inteligente que conversa con el usuario y acompaña su bienestar.",
-     [("Python", "python"), ("TypeScript", "typescript"), ("Jupyter", "jupyter")]),
-    ("InsightFlow", f"https://github.com/{USER}/InsightFlow", "IA · NLP",
-     "Extrae comentarios de YouTube, TikTok y blogs para medir la aceptación de la IA con análisis de sentimiento.",
-     [("Python", "python"), ("Jupyter", "jupyter")]),
-    ("Imágenes en GPU", f"https://github.com/{USER}/ProcesamientoImagenesPyCuda", "Cómputo paralelo",
-     "Filtros de convolución en paralelo sobre GPU con PyCUDA, con app móvil FilterApp.",
-     [("CUDA", "nvidia"), ("Flask", "flask"), ("Python", "python")]),
-    ("Detección MobileNetV3", f"https://github.com/{USER}/Object_Detection_MobileNetV3_OpenCV", "Visión por computador",
-     "Detección de objetos en tiempo real con MobileNetV3, optimizada en C++.",
-     [("C++", "cplusplus"), ("OpenCV", "opencv")]),
-    ("AppDetector", f"https://github.com/{USER}/AppDetector", "Visión · Android",
-     "Detección de facciones del rostro en Android con C++ nativo, OpenCV y Haar Cascade.",
-     [("Java", "openjdk"), ("C++", "cplusplus"), ("OpenCV", "opencv")]),
-    ("Microservicios de cursos", f"https://github.com/{USER}/microservices-courses-back", "Arquitectura",
-     "Registro de cursos y estudiantes con arquitectura de microservicios en Java y frontend en Angular.",
-     [("Java", "openjdk"), ("Angular", "angular"), ("TypeScript", "typescript")]),
-]
-
-# ─── Tecnologías (solo lo que usas) ────────────────────────────────────────
+# ─── Tecnologías: (nombre, color de marca, logo, color del logo) ───────────
 STACK = [
-    ("Lenguajes", [("TypeScript", "typescript"), ("JavaScript", "javascript"), ("Python", "python"), ("Go", "go"),
-                   ("Java", "openjdk"), ("Dart", "dart"), ("C++", "cplusplus"), ("R", "r")]),
-    ("Frontend", [("Next.js", "nextdotjs"), ("React", "react"), ("Angular", "angular"), ("Tailwind CSS", "tailwindcss"),
-                  ("Framer Motion", "framer"), ("GSAP", "greensock"), ("TanStack Query", "reactquery"),
-                  ("Zustand", "react"), ("Radix UI", "radixui"), ("Leaflet", "leaflet"), ("PWA", "pwa")]),
-    ("Móvil", [("Flutter", "flutter"), ("Riverpod", "flutter"), ("Android Studio", "androidstudio")]),
-    ("Backend", [("NestJS", "nestjs"), ("Node.js", "nodedotjs"), ("Go", "go"), ("Django", "django"), ("Flask", "flask"),
-                 ("Spring Boot", "springboot"), ("Prisma", "prisma"), ("Zod", "zod"), ("BullMQ", "redis"),
-                 ("Swagger", "swagger"), ("JWT", "jsonwebtokens")]),
-    ("Datos", [("PostgreSQL", "postgresql"), ("PostGIS", "postgresql"), ("Redis", "redis"), ("MongoDB", "mongodb"),
-               ("MySQL", "mysql"), ("SQLite", "sqlite"), ("Oracle", "db"), ("Firebase", "firebase")]),
-    ("Cloud", [("AWS", "aws"), ("Google Cloud", "googlecloud"), ("DigitalOcean", "digitalocean"), ("Vercel", "vercel"),
-               ("Render", "render"), ("Netlify", "netlify")]),
-    ("DevOps", [("Docker", "docker"), ("GitHub Actions", "githubactions"), ("Turborepo", "turborepo"), ("pnpm", "pnpm"),
-                ("Linux", "linux"), ("Git", "git")]),
-    ("Calidad", [("Vitest", "vitest"), ("Jest", "jest"), ("Locust", "locust"), ("Selenium", "selenium")]),
-    ("IA y datos", [("OpenCV", "opencv"), ("CUDA", "nvidia"), ("PySpark", "apachespark"), ("Jupyter", "jupyter"),
-                    ("Anaconda", "anaconda")]),
+    ("Lenguajes", [
+        ("TypeScript", "3178C6", "typescript", "white"), ("JavaScript", "F7DF1E", "javascript", "black"),
+        ("Python", "3776AB", "python", "white"), ("Java", "ED8B00", "openjdk", "white"),
+        ("Go", "00ADD8", "go", "white"), ("C++", "00599C", "cplusplus", "white"), ("Dart", "0175C2", "dart", "white")]),
+    ("Frontend y móvil", [
+        ("Next.js", "000000", "nextdotjs", "white"), ("React", "20232A", "react", "61DAFB"),
+        ("Tailwind CSS", "06B6D4", "tailwindcss", "white"), ("Framer Motion", "0055FF", "framer", "white"),
+        ("Flutter", "02569B", "flutter", "white"), ("Android", "34A853", "android", "white")]),
+    ("Backend y datos", [
+        ("Node.js", "339933", "nodedotjs", "white"), ("NestJS", "E0234E", "nestjs", "white"),
+        ("FastAPI", "009688", "fastapi", "white"), ("Prisma", "2D3748", "prisma", "white"),
+        ("PostgreSQL", "4169E1", "postgresql", "white"), ("Supabase", "3FCF8E", "supabase", "white")]),
+    ("Inteligencia artificial", [
+        ("TensorFlow", "FF6F00", "tensorflow", "white"), ("PyTorch", "EE4C2C", "pytorch", "white"),
+        ("OpenCV", "5C3EE8", "opencv", "white"), ("Jupyter", "F37626", "jupyter", "white")]),
+    ("Automatización", [
+        ("Selenium", "43B02A", "selenium", "white"), ("Beautiful Soup", "3776AB", "python", "white")]),
+    ("Nube y DevOps", [
+        ("AWS", "232F3E", "aws", None), ("Google Cloud", "4285F4", "googlecloud", "white"),
+        ("DigitalOcean", "0080FF", "digitalocean", "white"), ("Vercel", "000000", "vercel", "white"),
+        ("Docker", "2496ED", "docker", "white"), ("GitHub Actions", "2088FF", "githubactions", "white"),
+        ("Git", "F05032", "git", "white")]),
 ]
 
-
-def card(name, href, ctx, desc, tags) -> str:
-    title = f'<a href="{href}"><b>{name}</b></a>' if href else f"<b>{name}</b>"
-    priv = "" if href else " · <i>privado</i>"
-    return (f'<td width="33%" valign="top">\n\n{title}<br/>\n<sub><code>{ctx}</code>{priv}</sub>\n\n'
-            f'<sub>{desc}</sub>\n\n{" ".join(badge(l, g) for l, g in tags)}\n\n</td>')
+PROJECT_CARDS = ["pandora", "trazza", "financiero", "conversa", "yusa", "senescyt", "amira", "emotionslens"]
+RESEARCH_CARDS = ["volk", "ikiam"]
 
 
-def grid(items) -> str:
+def pairs(keys: list[str]) -> str:
     rows = []
-    for i in range(0, len(items), 3):
-        rows.append("<tr>\n" + "\n".join(card(*p) for p in items[i:i + 3]) + "\n</tr>")
-    return "<table>\n" + "\n".join(rows) + "\n</table>"
+    for i in range(0, len(keys), 2):
+        rows.append(" ".join(f'<img src="./assets/card-{k}.svg" width="49%" alt="{k}"/>' for k in keys[i:i + 2]))
+    return "\n<br/>\n".join(rows)
 
 
 def stack_table() -> str:
-    rows = [f'<tr><td align="right" width="120"><sub><b>{cat.upper()}</b></sub></td>'
-            f'<td>{" ".join(badge(l, g) for l, g in items)}</td></tr>' for cat, items in STACK]
-    return "<table>\n" + "\n".join(rows) + "\n</table>"
+    rows = []
+    for cat, items in STACK:
+        b = " ".join(badge(n, c, l, lc or "white") for n, c, l, lc in items)
+        rows.append(f'<tr>\n<td width="190"><b>{cat}</b></td>\n<td>{b}</td>\n</tr>')
+    return '<table>\n' + "\n".join(rows) + "\n</table>"
 
 
 def main() -> None:
+    social = " ".join(f'<a href="{h}">{badge(n, NAVY, l, style="for-the-badge")}</a>' for n, l, h in SOCIAL)
     snake = f"https://raw.githubusercontent.com/{USER}/{USER}/output"
     md = f"""<div align="center">
 
-<img src="./assets/header.svg" width="100%" alt="Kaar Joseph — Full-Stack · Cloud · IA"/>
+<img src="./assets/header.svg" width="100%" alt="Kaar Joseph — Ingeniero en Ciencias Computacionales"/>
 
 <br/><br/>
 
-{" ".join(link_badge(*s) for s in SOCIAL)}
-
-<img src="https://komarev.com/ghpvc/?username={USER}&label=visitas&color={INK}&style=flat-square" alt="visitas"/>
-<img src="https://img.shields.io/github/followers/{USER}?label=seguidores&style=flat-square&color={INK}&logo=github&logoColor={JADE}" alt="seguidores"/>
+{social}
 
 </div>
 
 <br/>
 
-<img src="./assets/title-about.svg" width="100%" alt="01 · Sobre mí"/>
+<img src="./assets/title-about.svg" width="100%" alt="Sobre mí"/>
 
-<img src="./assets/about.svg" width="100%" alt="Perfil de Kaar Joseph"/>
+Soy **Ingeniero en Ciencias Computacionales** por la Universidad Politécnica Salesiana y profesional del pueblo **Shuar**. Diseño y construyo software de punta a punta: plataformas empresariales, sistemas para el sector financiero y aplicaciones con **inteligencia artificial**. Me motiva resolver problemas complejos con tecnología que tenga impacto real en las personas y en las comunidades.
 
-Ingeniero en **Ciencias Computacionales** y miembro del pueblo **Shuar**. Construyo productos completos: el modelo de datos, la API, la web, la app móvil y su despliegue en la nube. Me gustan los sistemas que funcionan donde otros fallan, como apps que trabajan **sin conexión** en el campo o plataformas **multi-tenant** que atienden a muchas empresas a la vez.
+- **Plataformas empresariales** — arquitectura multi-empresa, control de acceso por roles y facturación electrónica.
+- **Sector financiero** — interoperabilidad bancaria, mensajería por eventos, pruebas de carga y monitoreo de servicios críticos.
+- **Inteligencia artificial** — Deep Learning, visión artificial y síntesis de voz, también en dispositivos móviles.
+- **Automatización** — web scraping y procesamiento de datos para eliminar trabajo manual.
+
+Hoy trabajo como **Desarrollador de Software en FSO Group**. Antes fui Programador Full Stack en la **Corporación UNSA** y Desarrollador de Software en **ETIKOS**. Hablo **español** y **shuar chicham** como lenguas nativas, e **inglés** a nivel intermedio.
 
 <br/>
 
-<img src="./assets/title-work.svg" width="100%" alt="02 · Experiencia profesional"/>
-
-{grid(WORK)}
-
-<br/>
-
-<img src="./assets/title-projects.svg" width="100%" alt="03 · Proyectos e investigación"/>
-
-{grid(PROJECTS)}
+<img src="./assets/title-projects.svg" width="100%" alt="Proyectos destacados"/>
 
 <div align="center">
-{link_badge("Ver todos los repositorios", "github", f"https://github.com/{USER}?tab=repositories")}
+
+{pairs(PROJECT_CARDS)}
+
 </div>
 
 <br/>
 
-<img src="./assets/title-stack.svg" width="100%" alt="04 · Tecnologías"/>
+<img src="./assets/title-research.svg" width="100%" alt="Investigación"/>
+
+<div align="center">
+
+{pairs(RESEARCH_CARDS)}
+
+</div>
+
+<br/>
+
+<img src="./assets/title-stack.svg" width="100%" alt="Tecnologías"/>
 
 {stack_table()}
 
 <br/>
 
-<img src="./assets/title-metrics.svg" width="100%" alt="05 · Actividad"/>
+<img src="./assets/title-activity.svg" width="100%" alt="Actividad en GitHub"/>
 
 <div align="center">
 
-<img src="https://streak-stats.demolab.com/?user={USER}&hide_border=true&background={INK}&ring={JADE}&fire=E9B949&currStreakNum=E6EDE9&currStreakLabel={JADE}&sideNums=E6EDE9&sideLabels=93A69D&dates=55675E&stroke=22302A&locale=es" width="720" alt="Racha de contribuciones"/>
+<img src="https://streak-stats.demolab.com/?user={USER}&hide_border=true&background=070B18&ring=4C8DFF&fire=38BDF8&currStreakNum=EAF0FF&currStreakLabel=4C8DFF&sideNums=EAF0FF&sideLabels=9AA6C4&dates=5D6A8C&stroke=1B2643&locale=es" width="720" alt="Racha de contribuciones"/>
 
-<img src="./profile-3d-contrib/profile-night-green.svg" width="100%" alt="Contribuciones en 3D"/>
-
-<img src="./profile-summary-card-output/github_dark/1-repos-per-language.svg" width="32%" alt="Repos por lenguaje"/>
-<img src="./profile-summary-card-output/github_dark/2-most-commit-language.svg" width="32%" alt="Commits por lenguaje"/>
-<img src="./profile-summary-card-output/github_dark/3-stats.svg" width="32%" alt="Estadísticas"/>
+<img src="./profile-3d-contrib/profile-night-view.svg" width="100%" alt="Contribuciones en 3D"/>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="{snake}/github-contribution-grid-snake-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="{snake}/github-contribution-grid-snake.svg">
-  <img alt="Snake de contribuciones" src="{snake}/github-contribution-grid-snake-dark.svg" width="100%">
+  <img alt="Contribuciones" src="{snake}/github-contribution-grid-snake-dark.svg" width="100%">
 </picture>
 
 </div>
 
 <br/>
 
-<img src="./assets/title-music.svg" width="100%" alt="06 · Lo que suena"/>
+<img src="./assets/title-music.svg" width="100%" alt="Lo que me acompaña al programar"/>
 
 <div align="center">
   <a href="https://open.spotify.com/user/22uk6twzqkczc4hvfa3rorf6q"><img src="spotifyVF.gif" width="120" alt="Spotify"/></a>
   <br/>
-  {link_badge("Mis playlists", "spotify", "https://open.spotify.com/user/22uk6twzqkczc4hvfa3rorf6q")}
+  <a href="https://open.spotify.com/user/22uk6twzqkczc4hvfa3rorf6q">{badge("Spotify", "1DB954", "spotify", style="for-the-badge")}</a>
 </div>
 
 <br/>

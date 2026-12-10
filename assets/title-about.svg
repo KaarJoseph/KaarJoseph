@@ -1,22 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="64" viewBox="0 0 1200 64" role="img" aria-label="Sobre mí"><title>Sobre mí</title>
-  <defs>
-    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
-      <circle cx="1.5" cy="1.5" r="1" fill="#22302A"/>
-    </pattern>
-    <radialGradient id="glowA"><stop offset="0" stop-color="#3DDC97" stop-opacity=".22"/><stop offset="1" stop-color="#3DDC97" stop-opacity="0"/></radialGradient>
-    <radialGradient id="glowB"><stop offset="0" stop-color="#E9B949" stop-opacity=".12"/><stop offset="1" stop-color="#E9B949" stop-opacity="0"/></radialGradient>
-    <linearGradient id="name" x1="0" x2="1" spreadMethod="reflect">
-      <stop offset="0" stop-color="#3DDC97"/><stop offset=".55" stop-color="#9FEFCB"/><stop offset="1" stop-color="#E9B949"/>
-      <animateTransform attributeName="gradientTransform" type="translate" values="-.5 0;.5 0;-.5 0" dur="10s" repeatCount="indefinite"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="58" viewBox="0 0 1200 58" role="img" aria-label="Sobre mí"><title>Sobre mí</title><defs>
+    <linearGradient id="brand" x1="0" x2="1" spreadMethod="reflect">
+      <stop offset="0" stop-color="#38BDF8"/><stop offset=".5" stop-color="#4C8DFF"/><stop offset="1" stop-color="#8B7CFF"/>
+      <animateTransform attributeName="gradientTransform" type="translate" values="-.6 0;.6 0;-.6 0" dur="12s" repeatCount="indefinite"/>
     </linearGradient>
-    <linearGradient id="rule" x1="0" x2="1"><stop offset="0" stop-color="#3DDC97" stop-opacity=".8"/><stop offset="1" stop-color="#3DDC97" stop-opacity="0"/></linearGradient>
-    <filter id="blur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+    <linearGradient id="fadeLine" x1="0" x2="1">
+      <stop offset="0" stop-color="#4C8DFF" stop-opacity=".9"/><stop offset="1" stop-color="#4C8DFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="aurora" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="55"/></filter>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    
   </defs>
-  <clipPath id="clip"><rect width="1200" height="64" rx="12"/></clipPath><g clip-path="url(#clip)"><rect width="1200" height="64" fill="#0E1512"/></g><rect x=".5" y=".5" width="1199" height="63" rx="12" fill="none" stroke="#22302A"/>
-  <text x="28" y="40" font-family="'JetBrains Mono','Fira Code','SFMono-Regular',Consolas,'Liberation Mono',monospace" font-size="16" font-weight="700" fill="#E9B949" text-anchor="start" >01</text>
-  <text x="92" y="41" font-family="'Segoe UI','Inter',Ubuntu,'Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="800" fill="#E6EDE9" text-anchor="start" letter-spacing="3">SOBRE MÍ</text>
-  <rect x="274" y="31" width="813" height="1.5" fill="url(#rule)"/>
-  <rect x="1105" y="19" width="67" height="26" rx="6" fill="#131C18" stroke="#22302A"/>
-  <text x="1138" y="36" font-family="'JetBrains Mono','Fira Code','SFMono-Regular',Consolas,'Liberation Mono',monospace" font-size="12" font-weight="400" fill="#93A69D" text-anchor="middle" >whoami</text>
+  <clipPath id="clip"><rect width="1200" height="58" rx="14"/></clipPath><rect width="1200" height="58" rx="14" fill="#070B18"/>
+  <rect x="24" y="19" width="4" height="20" rx="2" fill="url(#brand)"/>
+  <text x="42.0" y="37.0" font-family="'Segoe UI','Inter','Helvetica Neue',Ubuntu,Arial,sans-serif" font-size="22" font-weight="700" fill="#EAF0FF" text-anchor="start" >Sobre mí</text>
+  <rect x="187" y="28.5" width="973" height="1.2" fill="url(#fadeLine)"/>
+  <circle cy="29" r="2.6" fill="#38BDF8" filter="url(#glow)">
+    <animate attributeName="cx" values="187;1140;187" dur="7s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/>
+  </circle>
+  <rect x=".5" y=".5" width="1199" height="57" rx="14" fill="none" stroke="#1B2643"/>
 
 </svg>

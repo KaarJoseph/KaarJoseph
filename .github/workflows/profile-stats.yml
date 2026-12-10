@@ -36,17 +36,3 @@ jobs:
           git diff --cached --quiet || git commit -m "chore: update 3D contribution calendar"
           git pull --rebase && git push
 
-  summary-cards:
-    name: Profile summary cards
-    needs: contrib-3d
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: vn7n24fzkq/github-profile-summary-cards@v0.13.0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          USERNAME: ${{ github.repository_owner }}
-          BRANCH_NAME: main
-          TIME_ZONE: America/Guayaquil
-
