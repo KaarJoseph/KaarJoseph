@@ -1,0 +1,19 @@
+{
+  "type": "normal",
+  "fileName": "profile-navy.svg",
+  "backgroundColor": "#0A192F",
+  "foregroundColor": "#CCD6F6",
+  "strongColor": "#64FFDA",
+  "weakColor": "#8892B0",
+  "radarColor": "#57CBFF",
+  "growingAnimation": true,
+  "contribColors": ["#16294A", "#1F4E79", "#2B7BB9", "#57CBFF", "#64FFDA"],
+  "l10n": {
+    "commit": "Commits",
+    "repo": "Repositorios",
+    "review": "Revisiones",
+    "pullreq": "Pull requests",
+    "issue": "Issues",
+    "contrib": "contribuciones"
+  }
+}

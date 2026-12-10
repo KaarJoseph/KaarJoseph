@@ -16,7 +16,7 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parent.parent
 ICONS = Path(__file__).resolve().parent / "icons"
 USER = "KaarJoseph"
-NAVY = "0C1326"
+NAVY = "112240"
 
 
 def _icon(file: str | None = None, path: str | None = None, fill: str = "white") -> str:
@@ -64,32 +64,6 @@ SOCIAL = [
     ("Facebook", "facebook", f"https://www.facebook.com/{USER}"),
 ]
 
-# ─── Tecnologías: (nombre, color de marca, logo, color del logo) ───────────
-STACK = [
-    ("Lenguajes", [
-        ("TypeScript", "3178C6", "typescript", "white"), ("JavaScript", "F7DF1E", "javascript", "black"),
-        ("Python", "3776AB", "python", "white"), ("Java", "ED8B00", "openjdk", "white"),
-        ("Go", "00ADD8", "go", "white"), ("C++", "00599C", "cplusplus", "white"), ("Dart", "0175C2", "dart", "white")]),
-    ("Frontend y móvil", [
-        ("Next.js", "000000", "nextdotjs", "white"), ("React", "20232A", "react", "61DAFB"),
-        ("Tailwind CSS", "06B6D4", "tailwindcss", "white"), ("Framer Motion", "0055FF", "framer", "white"),
-        ("Flutter", "02569B", "flutter", "white"), ("Android", "34A853", "android", "white")]),
-    ("Backend y datos", [
-        ("Node.js", "339933", "nodedotjs", "white"), ("NestJS", "E0234E", "nestjs", "white"),
-        ("FastAPI", "009688", "fastapi", "white"), ("Prisma", "2D3748", "prisma", "white"),
-        ("PostgreSQL", "4169E1", "postgresql", "white"), ("Supabase", "3FCF8E", "supabase", "white")]),
-    ("Inteligencia artificial", [
-        ("TensorFlow", "FF6F00", "tensorflow", "white"), ("PyTorch", "EE4C2C", "pytorch", "white"),
-        ("OpenCV", "5C3EE8", "opencv", "white"), ("Jupyter", "F37626", "jupyter", "white")]),
-    ("Automatización", [
-        ("Selenium", "43B02A", "selenium", "white"), ("Beautiful Soup", "3776AB", "python", "white")]),
-    ("Nube y DevOps", [
-        ("AWS", "232F3E", "aws", None), ("Google Cloud", "4285F4", "googlecloud", "white"),
-        ("DigitalOcean", "0080FF", "digitalocean", "white"), ("Vercel", "000000", "vercel", "white"),
-        ("Docker", "2496ED", "docker", "white"), ("GitHub Actions", "2088FF", "githubactions", "white"),
-        ("Git", "F05032", "git", "white")]),
-]
-
 PROJECT_CARDS = ["pandora", "trazza", "financiero", "conversa", "yusa", "senescyt", "amira", "emotionslens"]
 RESEARCH_CARDS = ["volk", "ikiam"]
 
@@ -98,20 +72,11 @@ def pairs(keys: list[str]) -> str:
     rows = []
     for i in range(0, len(keys), 2):
         rows.append(" ".join(f'<img src="./assets/card-{k}.svg" width="49%" alt="{k}"/>' for k in keys[i:i + 2]))
-    return "\n<br/>\n".join(rows)
-
-
-def stack_table() -> str:
-    rows = []
-    for cat, items in STACK:
-        b = " ".join(badge(n, c, l, lc or "white") for n, c, l, lc in items)
-        rows.append(f'<tr>\n<td width="190"><b>{cat}</b></td>\n<td>{b}</td>\n</tr>')
-    return '<table>\n' + "\n".join(rows) + "\n</table>"
+    return "\n".join(rows)
 
 
 def main() -> None:
     social = " ".join(f'<a href="{h}">{badge(n, NAVY, l, style="for-the-badge")}</a>' for n, l, h in SOCIAL)
-    snake = f"https://raw.githubusercontent.com/{USER}/{USER}/output"
     md = f"""<div align="center">
 
 <img src="./assets/header.svg" width="100%" alt="Kaar Joseph — Ingeniero en Ciencias Computacionales"/>
@@ -126,14 +91,7 @@ def main() -> None:
 
 <img src="./assets/title-about.svg" width="100%" alt="Sobre mí"/>
 
-Soy **Ingeniero en Ciencias Computacionales** por la Universidad Politécnica Salesiana y profesional del pueblo **Shuar**. Diseño y construyo software de punta a punta: plataformas empresariales, sistemas para el sector financiero y aplicaciones con **inteligencia artificial**. Me motiva resolver problemas complejos con tecnología que tenga impacto real en las personas y en las comunidades.
-
-- **Plataformas empresariales** — arquitectura multi-empresa, control de acceso por roles y facturación electrónica.
-- **Sector financiero** — interoperabilidad bancaria, mensajería por eventos, pruebas de carga y monitoreo de servicios críticos.
-- **Inteligencia artificial** — Deep Learning, visión artificial y síntesis de voz, también en dispositivos móviles.
-- **Automatización** — web scraping y procesamiento de datos para eliminar trabajo manual.
-
-Hoy trabajo como **Desarrollador de Software en FSO Group**. Antes fui Programador Full Stack en la **Corporación UNSA** y Desarrollador de Software en **ETIKOS**. Hablo **español** y **shuar chicham** como lenguas nativas, e **inglés** a nivel intermedio.
+<img src="./assets/about.svg" width="100%" alt="Ingeniero en Ciencias Computacionales y profesional Shuar. Actualmente Desarrollador de Software en FSO Group; antes en Corporación UNSA y ETIKOS. Áreas: plataformas empresariales, sector financiero, inteligencia artificial y automatización."/>
 
 <br/>
 
@@ -159,7 +117,7 @@ Hoy trabajo como **Desarrollador de Software en FSO Group**. Antes fui Programad
 
 <img src="./assets/title-stack.svg" width="100%" alt="Tecnologías"/>
 
-{stack_table()}
+<img src="./assets/stack.svg" width="100%" alt="Tecnologías: TypeScript, JavaScript, Python, Java, Go, C++, Dart, Next.js, React, Angular, Tailwind, Framer Motion, Flutter, Node.js, NestJS, FastAPI, Django, Flask, Spring, Prisma, PostgreSQL, MySQL, MongoDB, SQLite, Redis, Supabase, Firebase, Oracle, TensorFlow, PyTorch, OpenCV, Selenium, AWS, Google Cloud, DigitalOcean, Vercel, Docker y más"/>
 
 <br/>
 
@@ -167,15 +125,9 @@ Hoy trabajo como **Desarrollador de Software en FSO Group**. Antes fui Programad
 
 <div align="center">
 
-<img src="https://streak-stats.demolab.com/?user={USER}&hide_border=true&background=070B18&ring=4C8DFF&fire=38BDF8&currStreakNum=EAF0FF&currStreakLabel=4C8DFF&sideNums=EAF0FF&sideLabels=9AA6C4&dates=5D6A8C&stroke=1B2643&locale=es" width="720" alt="Racha de contribuciones"/>
+<img src="https://streak-stats.demolab.com/?user={USER}&hide_border=true&border_radius=16&background=0A192F&ring=64FFDA&fire=FFC857&currStreakNum=E6F1FF&currStreakLabel=64FFDA&sideNums=E6F1FF&sideLabels=8892B0&dates=8892B0&stroke=233554&locale=es" width="640" alt="Racha de contribuciones"/>
 
-<img src="./profile-3d-contrib/profile-night-view.svg" width="100%" alt="Contribuciones en 3D"/>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="{snake}/github-contribution-grid-snake-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="{snake}/github-contribution-grid-snake.svg">
-  <img alt="Contribuciones" src="{snake}/github-contribution-grid-snake-dark.svg" width="100%">
-</picture>
+<img src="./profile-3d-contrib/profile-navy.svg" width="100%" alt="Contribuciones en 3D"/>
 
 </div>
 
@@ -186,7 +138,7 @@ Hoy trabajo como **Desarrollador de Software en FSO Group**. Antes fui Programad
 <div align="center">
   <a href="https://open.spotify.com/user/22uk6twzqkczc4hvfa3rorf6q"><img src="spotifyVF.gif" width="120" alt="Spotify"/></a>
   <br/>
-  <a href="https://open.spotify.com/user/22uk6twzqkczc4hvfa3rorf6q">{badge("Spotify", "1DB954", "spotify", style="for-the-badge")}</a>
+  <a href="https://open.spotify.com/user/22uk6twzqkczc4hvfa3rorf6q">{badge("Mis playlists", NAVY, "spotify", "1DB954", style="for-the-badge")}</a>
 </div>
 
 <br/>
